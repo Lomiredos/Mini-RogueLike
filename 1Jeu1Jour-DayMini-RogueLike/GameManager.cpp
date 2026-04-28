@@ -95,7 +95,7 @@ void GameManager::update(float _dt)
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * _dt;
 
-		if (m_map[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type != 2)
+		if (m_map[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type > 0)
 			e->update(_dt);
 	}
 
@@ -193,7 +193,7 @@ void GameManager::render()
 	for (size_t x = 0; x < m_map.size(); x++) {
 		for (size_t y = 0; y < m_map[x].size(); y++) {
 			if (m_map[x][y].type == 0) SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
-			if (m_map[x][y].type == 2) SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
+			if (m_map[x][y].type < 0) SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
 			if (m_map[x][y].type == 1) continue;
 			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
 			rect.x -= m_cam.x;
@@ -273,10 +273,10 @@ void GameManager::launchGame()
 
 
 	m_map.resize(100);
-	for (int i = 0; i < 100; i++) m_map[i].resize(100);
+	for (int i = 0; i < m_map.size(); i++) m_map[i].resize(m_map.size());
 
-	for (int i = 0; i < 100; i++) {
-		for (int j = 0; j < 100; j++) {
+	for (int i = 0; i < m_map.size(); i++) {
+		for (int j = 0; j < m_map.size(); j++) {
 			m_map[i][j].type = 0;
 		}
 	}
@@ -298,21 +298,44 @@ void GameManager::launchGame()
 	createMaze(pos.x, pos.y);
 
 	//ouvrire les murs
-	for (size_t x = 2; x < m_map.size() - 2; x++) {
-		for (size_t y = 2; y < m_map[x].size() - 2; y++) {
+	for (size_t x = 1; x < m_map.size() - 2; x++) {
+		for (size_t y = 1; y < m_map[x].size() - 2; y++) {
 
-			if (m_map[x][y].type != 2) continue;
+			if (m_map[x][y].type > 0) continue;
 
 			if ((m_map[x - 1][y].type == 1 && m_map[x + 1][y].type == 1) || (m_map[x][y - 1].type == 1 && m_map[x][y + 1].type == 1)) m_map[x][y].type = 1;
+		}
+	}
 
-			if (m_map[x - 1][y - 1].type == 1 && m_map[x][y - 1].type == 1 && m_map[x + 1][y - 1].type == 1 &&
-				m_map[x - 1][y].type == 1 && m_map[x][y + 1].type == 1 &&
-				m_map[x - 1][y + 1].type == 1 && m_map[x][y + 1].type == 1 && m_map[x + 1][y + 1].type == 1) m_map[x][y].type = 1;
 
+
+	std::vector<std::pair<int, int>> coordToDel;
+	for (size_t x = 0; x < m_map.size() - 1; x++) {
+
+		for (size_t y = 0; y < m_map[x].size() - 1; y++) {
+
+			if (m_map[x][y].type >= 0) continue;
+			int neiborg = 0;
+
+
+			if (x > 0            && m_map[x - 1][y].type < 0) neiborg++;
+			if (x < m_map.size() && m_map[x + 1][y].type < 0) neiborg++;
+			if (y > 0            && m_map[x][y - 1].type < 0) neiborg++;
+			if (y < m_map.size() && m_map[x][y + 1].type < 0) neiborg++;
+
+
+			if (neiborg == 1 ||neiborg > 2) {
+				//coordToDel.push_back({ x, y });
+			}
 
 		}
 	}
 
+
+	for (std::pair<int, int> pair : coordToDel) {
+		m_map[pair.first][pair.second].type = 1;
+	}
+	coordToDel.clear();
 
 
 
@@ -333,7 +356,7 @@ void GameManager::createRoom(SDL_FRect _rect, bool _first) {
 
 	createRect(_rect);
 
-	std::uniform_int_distribution<int> dist_size(10, 19);
+	std::uniform_int_distribution<int> dist_size(10, std::max(_rect.w, _rect.h));
 	std::uniform_int_distribution<int> dist_large(4, 8);
 	std::uniform_int_distribution<int> dist_plaX(1, _rect.w);
 	std::uniform_int_distribution<int> dist_plaY(1, _rect.h);
@@ -425,6 +448,7 @@ void GameManager::createIntersection(SDL_FRect _rect)
 		index[j] = index[3 - i];
 	}
 
+
 	float size = 0;
 	float large = 0;
 	float pla = 0;
@@ -463,12 +487,36 @@ void GameManager::createRect(SDL_FRect _rect)
 {
 
 	for (size_t x = 0; x < _rect.w; x++) {
+		int indexX = std::min((int)(m_map.size() - 1), std::max(0, (int)(_rect.x + x)));
+		if (m_map[indexX][std::min((int)m_map.size()-1, std::max(0, (int)_rect.y))].type <= 0) {
+			_rect.x -= 2;
+			break;
+		}
+	}
+
+	for (size_t y = 0; y < _rect.h; y++) {
+		int indexY = std::min((int)(m_map.size() - 1), std::max(0, (int)(_rect.y + y)));
+		if (m_map[std::min((int)m_map.size()-1, std::max(0, (int)_rect.x))][indexY].type <= 0) {
+			_rect.y -= 2;
+			break;
+		}
+
+	}
+
+	for (size_t x = 0; x < _rect.w; x++) {
 		for (size_t y = 0; y < _rect.h; y++) {
-			if (x == 0 || x == _rect.w - 1 || y == 0 || y == _rect.h - 1) m_map[std::min(99, std::max(0, (int)(_rect.x + x)))][std::min(99, std::max(0, (int)(_rect.y + y)))] = { 2 };
+
+
+			int indexX = std::min((int)(m_map.size() - 1), std::max(0, (int)(_rect.x + x)));
+			int indexY = std::min((int)(m_map.size() - 1), std::max(0, (int)(_rect.y + y)));
+
+			if (x == 0 || x == _rect.w - 1 ||
+				y == 0 || y == _rect.h - 1)  //les bord 
+
+				m_map[indexX][indexY] = { -1 };
+
 			else
-
-
-				m_map[std::min(99, std::max(0, (int)(_rect.x + x)))][std::min(99, std::max(0, (int)(_rect.y + y)))] = { 1 };
+				m_map[indexX][indexY] = { 1 };
 		}
 	}
 
