@@ -39,13 +39,13 @@ int GameManager::init(const char* _title, int _width, int _height, Uint32 _flags
 
 	m_cam = { 435, 435, 0, 0 };
 
-
 	m_running = true;
 
 	m_windowSize = { (float)_width, (float)_height };
 
 
 	m_texture = IMG_LoadTexture(m_renderer, "assets/TileSet.png");
+	SDL_SetTextureBlendMode(m_texture, SDL_BLENDMODE_BLEND);
 	m_soundManager.init();
 	m_soundManager.loadMusic("music", "assets/sounds/music.mp3");
 	m_soundManager.playMusic("music");
@@ -97,7 +97,7 @@ void GameManager::update(float _dt)
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * _dt;
 
-		if (m_mapDown[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type > 0)
+		if (isWalkable(m_mapDown[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type))
 			e->update(_dt);
 	}
 
@@ -191,15 +191,15 @@ void GameManager::render()
 		return;
 	}
 
-	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_ADD);
 	for (size_t x = 0; x < m_mapDown.size(); x++) {
 		for (size_t y = 0; y < m_mapDown[x].size(); y++) {
-			
+			if (m_mapDown[x][y].type == Tile::EMPTY) continue;
+
+			SDL_Rect srcRect = getRectFromId(m_mapDown[x][y].type);
 			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
 			rect.x -= m_cam.x;
 			rect.y -= m_cam.y;
-			setColorFromId(m_mapDown[x][y].type);
-			SDL_RenderDrawRect(m_renderer, &rect);
+			SDL_RenderCopy(m_renderer, m_texture, &srcRect, &rect);
 		}
 	}
 
@@ -209,11 +209,12 @@ void GameManager::render()
 
 	for (size_t x = 0; x < m_mapUp.size(); x++) {
 		for (size_t y = 0; y < m_mapUp[x].size(); y++) {
+			if (m_mapUp[x][y].type == Tile::EMPTY) continue;
+			SDL_Rect srcRect = getRectFromId(m_mapUp[x][y].type);
 			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
 			rect.x -= m_cam.x;
 			rect.y -= m_cam.y;
-			setColorFromId(m_mapUp[x][y].type);
-			SDL_RenderDrawRect(m_renderer, &rect);
+			SDL_RenderCopy(m_renderer, m_texture, &srcRect, &rect);
 		}
 	}
 
@@ -221,16 +222,6 @@ void GameManager::render()
 	SDL_RenderPresent(m_renderer);
 }
 
-
-
-/*
-			SDL_Rect srcRect = getRectFromId(m_mapUp[x][y].type);
-			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
-			rect.x -= m_cam.x;
-			rect.y -= m_cam.y;
-			SDL_RenderCopy(m_renderer, m_texture, &srcRect, &rect);
-
-*/
 void GameManager::handleInput()
 {
 	if (!m_inputManager.update()) { //quit par la croix
@@ -269,7 +260,7 @@ bool GameManager::isInBounds(SDL_FRect _A, SDL_FRect _B)
 	return (_B.x + _B.w > _A.x
 		&& _B.x < _A.x + _A.w) && (
 			_B.y + _B.h > _A.y
-			&& _B.y < _A.h);
+			&& _B.y < _A.y + _A.h);
 }
 
 void GameManager::renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered)
@@ -299,7 +290,7 @@ void GameManager::launchGame()
 
 	for (int i = 0; i < m_mapDown.size(); i++) {
 		for (int j = 0; j < m_mapDown.size(); j++) {
-			m_mapDown[i][j].type = 0;
+			m_mapDown[i][j].type = Tile::EMPTY;
 		}
 	}
 
@@ -308,7 +299,7 @@ void GameManager::launchGame()
 
 	for (int i = 0; i < m_mapUp.size(); i++) {
 		for (int j = 0; j < m_mapUp.size(); j++) {
-			m_mapUp[i][j].type = 0;
+			m_mapUp[i][j].type = Tile::EMPTY;
 		}
 	}
 
@@ -333,41 +324,116 @@ void GameManager::launchGame()
 	for (size_t x = 1; x < m_mapDown.size() - 2; x++) {
 		for (size_t y = 1; y < m_mapDown[x].size() - 2; y++) {
 
-			if (m_mapDown[x][y].type > 0) continue;
+			if (isWalkable(m_mapDown[x][y].type)) continue;
 
-			if ((m_mapDown[x - 1][y].type == 1 && m_mapDown[x + 1][y].type == 1) || (m_mapDown[x][y - 1].type == 1 && m_mapDown[x][y + 1].type == 1)) m_mapDown[x][y].type = 1;
+			if (isWalkable(m_mapDown[x - 1][y].type) && isWalkable(m_mapDown[x + 1][y].type) || (isWalkable(m_mapDown[x][y - 1].type) && isWalkable(m_mapDown[x][y + 1].type))) {
+
+				std::uniform_int_distribution<int> dist_isBreak(1, 4);
+				std::uniform_int_distribution<int> dist_floor(1, 8);
+				m_mapDown[x][y] = { (Tile)(dist_isBreak(m_mt) == 1 ? (dist_floor(m_mt)) : 1) };
+			}
 		}
 	}
 
-	
-	for (size_t x = 1; x < m_mapDown.size() - 2; x++) {
-		for (size_t y = 1; y < m_mapDown[x].size() - 2; y++) {
+	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+	for (size_t x = m_mapDown.size() - 2; x > 1; x--) {
+		for (size_t y = m_mapDown[x].size() - 2; y > 1; y--) {
 
-			if (m_mapDown[x][y].type > 0) continue;
+			if (isWalkable(m_mapDown[x][y].type)) continue;
 
-			bool walls[4];
 
-			walls[0] = m_mapDown[x][y - 1].type < 0;
-			walls[1] = m_mapDown[x - 1][y].type < 0;
-			walls[2] = m_mapDown[x][y + 1].type < 0;
-			walls[3] = m_mapDown[x + 1][y].type < 0;
+			bool up = isWalkable(m_mapDown[x][y + 1].type);
+			bool down = isWalkable(m_mapDown[x][y - 1].type);
 
-			if (walls[1] && walls[3])
-			{
-				m_mapDown[x][y].type = -1;
-				m_mapUp[x][y - 1].type = 10;
+			bool left = isWalkable(m_mapDown[x - 1][y].type);
+			bool right = isWalkable(m_mapDown[x + 1][y].type);
+
+			//mur du haut & bas
+			if (up || down) {
+
+				//le sol est en dessous
+				if (up) {
+					if (isWall(m_mapDown[x - 1][y].type) && isWall(m_mapDown[x + 1][y].type)) {
+						m_mapDown[x][y].type = Tile::WALL_MID;
+						m_mapUp[x][y - 1].type = Tile::WALL_TOP_MID;
+					}
+					else if (isWall(m_mapDown[x - 1][y].type))
+					{
+						m_mapDown[x][y].type = Tile::WALL_MID_LEFT;
+
+						if (isWall(m_mapDown[x][y - 1].type))
+							m_mapUp[x][y - 1].type = Tile::WALL_EDGE_BOTTOM_RIGHT;
+						else
+							m_mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
+
+					}
+					else
+					{
+						m_mapDown[x][y].type = Tile::WALL_MID_RIGHT;
+
+						if (isWall(m_mapDown[x][y - 1].type))
+							m_mapUp[x][y - 1].type = Tile::WALL_EDGE_BOTTOM_LEFT;
+						else
+							m_mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
+
+					}
+				}
+
+				//dessus
+				else if (down) { // condtion initile mais au cas ou
+					m_mapDown[x][y].type = Tile::EMPTY;
+
+					if (isWall(m_mapDown[x - 1][y].type) && isWall(m_mapDown[x + 1][y].type)) {
+						m_mapUp[x][y].type = Tile::WALL_MID;
+						m_mapUp[x][y - 1].type = Tile::WALL_TOP_MID;
+
+					}
+					else if (isWall(m_mapDown[x - 1][y].type)) {
+
+						m_mapUp[x][y].type = Tile::WALL_MID;
+
+						if (isWall(m_mapDown[x][y + 1].type))
+							m_mapUp[x][y].type = Tile::EMPTY;
+
+						m_mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
+
+					}
+					else {
+
+
+						m_mapUp[x][y].type = Tile::WALL_MID;
+						if (isWall(m_mapDown[x][y + 1].type))
+							m_mapUp[x][y].type = Tile::EMPTY;
+
+						m_mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
+
+					}
+				}
+			}
+
+			//mur gauche et droite
+			else if (left || right) {
+				if (left) {
+					m_mapDown[x][y].type = Tile::EMPTY;
+					if (m_mapUp[x][y].type == Tile::EMPTY)
+						m_mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
+				}
+				if (right) {
+					m_mapDown[x][y].type = Tile::EMPTY;
+
+					if (m_mapUp[x][y].type == Tile::EMPTY)
+						m_mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
+				}
 			}
 
 
-			if (walls[0] && walls[1])
-			{
-				m_mapDown[x][y].type = -1;
-				m_mapDown[x][y-1].type = 11;
-			}
+			else {
+				m_mapDown[x][y].type = Tile::EMPTY;
 
+			}
 		}
 	}
-	
+
 
 
 }
@@ -381,7 +447,6 @@ void GameManager::createMaze(int _posX, int _posY) {
 
 
 }
-
 
 void GameManager::createRoom(SDL_FRect _rect, bool _first) {
 
@@ -398,7 +463,7 @@ void GameManager::createRoom(SDL_FRect _rect, bool _first) {
 	std::vector<int> index = { 2, 0, 3, 1 };
 	int Cree = 1;
 	for (int i = 0; i < 4; i++) {
-		std::uniform_int_distribution<int> dist_exist(0, Cree * _first ? 2 : 4);
+		std::uniform_int_distribution<int> dist_exist(0, Cree * (_first ? 2 : 4));
 		std::uniform_int_distribution<int> dist_whitch(0, 3 - i);
 		bool succes = dist_exist(m_mt) == 1;
 		int j = dist_whitch(m_mt);
@@ -516,7 +581,7 @@ void GameManager::createIntersection(SDL_FRect _rect)
 
 void GameManager::createRect(SDL_FRect _rect)
 {
-
+	/*
 	for (size_t x = 0; x < _rect.w; x++) {
 		int indexX = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.x + x)));
 		if (m_mapDown[indexX][std::min((int)m_mapDown.size() - 1, std::max(2, (int)_rect.y))].type <= 0) {
@@ -534,6 +599,8 @@ void GameManager::createRect(SDL_FRect _rect)
 
 	}
 
+	*/
+
 	for (size_t x = 0; x < _rect.w; x++) {
 		for (size_t y = 0; y < _rect.h; y++) {
 
@@ -541,24 +608,19 @@ void GameManager::createRect(SDL_FRect _rect)
 			int indexX = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.x + x)));
 			int indexY = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.y + y)));
 
-			if (x == 0)
-				m_mapDown[indexX][indexY] = { -2 };
+			if (isWalkable(m_mapDown[indexX][indexY].type)) continue;
 
-			else if (x == _rect.w - 1)
-				m_mapDown[indexX][indexY] = { -3 };
-			
-			else if (y == 0)
-				m_mapDown[indexX][indexY] = { -1 };
+			if (x == 0 || x == _rect.w - 1 || y == 0 || y == _rect.h - 1)
+				m_mapDown[indexX][indexY] = { Tile::WALL_MID };
 
-			else if (y == _rect.h - 1) {
-				m_mapDown[indexX][indexY] = { -1 };
-			}
 			else {
-				m_mapDown[indexX][indexY] = { 1 };
+
+				std::uniform_int_distribution<int> dist_isBreak(1, 4);
+				std::uniform_int_distribution<int> dist_floor(1, 8);
+				m_mapDown[indexX][indexY] = { (Tile)(dist_isBreak(m_mt) == 1 ? (dist_floor(m_mt)) : 1) };
 			}
 		}
 	}
-
 }
 
 
@@ -569,34 +631,57 @@ bool GameManager::mouseInRect(SDL_FRect _rect)
 		&& mouse.y >= _rect.y && mouse.y <= _rect.y + _rect.h;
 }
 
-SDL_Rect GameManager::getRectFromId(int _id)
+SDL_Rect GameManager::getRectFromId(Tile _tile)
 {
-	switch (_id) {
-	case(-1): return { 16, 16, 16, 16 };
-	case(-2): return { 0 , 148, 16, 16 };
-	case(-3): return { 16, 148, 16, 16 };
-	case(1): return { 16, 64, 16, 16 };
-	case(10): return { 16, 0, 16, 16 };
-	case(11): return { 48, 120, 16, 16 };
+	//fait avec une IA, comme l'enum class Tile
+
+
+	switch (_tile) {
+
+		// Sol
+	case Tile::FLOOR_1: return { 16, 64, 16, 16 };
+	case Tile::FLOOR_2: return { 32, 64, 16, 16 };
+	case Tile::FLOOR_3: return { 48, 64, 16, 16 };
+	case Tile::FLOOR_4: return { 16, 80, 16, 16 };
+	case Tile::FLOOR_5: return { 32, 80, 16, 16 };
+	case Tile::FLOOR_6: return { 48, 80, 16, 16 };
+	case Tile::FLOOR_7: return { 16, 96, 16, 16 };
+	case Tile::FLOOR_8: return { 32, 96, 16, 16 };
+
+					  // Mur haut
+	case Tile::WALL_TOP_LEFT:  return { 16,  0, 16, 16 };
+	case Tile::WALL_TOP_MID:   return { 32,  0, 16, 16 };
+	case Tile::WALL_TOP_RIGHT: return { 48,  0, 16, 16 };
+
+							 // Mur milieu (tranche)
+	case Tile::WALL_MID_LEFT:  return { 16, 16, 16, 16 };
+	case Tile::WALL_MID:       return { 32, 16, 16, 16 };
+	case Tile::WALL_MID_RIGHT: return { 48, 16, 16, 16 };
+
+							 // Coins extérieurs
+	case Tile::WALL_OUTER_TOP_LEFT:    return { 0, 136, 16, 16 };
+	case Tile::WALL_OUTER_TOP_RIGHT:   return { 16, 136, 16, 16 };
+	case Tile::WALL_OUTER_MID_LEFT:    return { 0, 152, 16, 16 };
+	case Tile::WALL_OUTER_MID_RIGHT:   return { 16, 152, 16, 16 };
+	case Tile::WALL_OUTER_FRONT_LEFT:  return { 0, 168, 16, 16 };
+	case Tile::WALL_OUTER_FRONT_RIGHT: return { 16, 168, 16, 16 };
+
+									 // Coins intérieurs
+	case Tile::WALL_EDGE_TOP_LEFT:     return { 32, 120, 16, 16 };
+	case Tile::WALL_EDGE_TOP_RIGHT:    return { 48, 120, 16, 16 };
+	case Tile::WALL_EDGE_MID_LEFT:     return { 32, 136, 16, 16 };
+	case Tile::WALL_EDGE_MID_RIGHT:    return { 48, 136, 16, 16 };
+	case Tile::WALL_EDGE_MIDDOWN_LEFT: return { 32, 152, 16, 16 };
+	case Tile::WALL_EDGE_MIDDOWN_RIGHT:return { 48, 152, 16, 16 };
+	case Tile::WALL_EDGE_BOTTOM_LEFT:  return { 32, 168, 16, 16 };
+	case Tile::WALL_EDGE_BOTTOM_RIGHT: return { 48, 168, 16, 16 };
+
+									 // Jonctions en T
+	case Tile::WALL_TSHAPE_BOTTOM_RIGHT: return { 64, 152, 16, 16 };
+	case Tile::WALL_TSHAPE_BOTTOM_LEFT:  return { 80, 152, 16, 16 };
+	case Tile::WALL_TSHAPE_RIGHT:        return { 64, 168, 16, 16 };
+	case Tile::WALL_TSHAPE_LEFT:         return { 80, 168, 16, 16 };
 
 	default: return { 0, 0, 0, 0 };
-	}
-
-}
-
-void GameManager::setColorFromId(int _id)
-{
-	switch (_id) {
-	case (0): SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 0);          return;
-	case (1): SDL_SetRenderDrawColor(m_renderer, 120, 0, 0, 255);      return;
-	case (2): SDL_SetRenderDrawColor(m_renderer, 120, 120, 0, 255);    return;
-	case (3): SDL_SetRenderDrawColor(m_renderer, 120, 120, 120, 255);  return;
-	case (4): SDL_SetRenderDrawColor(m_renderer, 0, 120, 0, 255);      return;
-	case (5): SDL_SetRenderDrawColor(m_renderer, 0, 120, 120, 255);    return;
-	case (-1): SDL_SetRenderDrawColor(m_renderer, 0, 0, 120, 255);     return;
-	case (-2): SDL_SetRenderDrawColor(m_renderer, 0, 0, 255, 255);     return;
-	case (-3): SDL_SetRenderDrawColor(m_renderer, 0, 255, 255, 255);   return;
-	case (-4): SDL_SetRenderDrawColor(m_renderer, 255, 255, 255, 255); return;
-	case (-5): SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);     return;
 	}
 }

@@ -26,9 +26,6 @@ struct Clock
 class Entity;
 class Player;
 
-
-
-
 enum class GameState { START, MENU, PLAYING, WIN, PAUSE};
 class GameManager
 {
@@ -99,7 +96,6 @@ private:
 
 
 	bool mouseInRect(SDL_FRect _rect);
-	SDL_Rect getRectFromId(int _id);
-	void setColorFromId(int _id);
+	SDL_Rect getRectFromId(Tile _tile);
 };
 
