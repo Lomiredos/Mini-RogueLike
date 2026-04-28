@@ -96,7 +96,7 @@ void GameManager::update(float _dt)
 
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * _dt;
-
+		NextPos.x += e->getVelocityX() * e->getSpeed() * _dt * 4;
 		if (isWalkable(m_mapDown[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type))
 			e->update(_dt);
 	}
@@ -427,7 +427,7 @@ void GameManager::launchGame()
 						m_mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
 					if (m_mapUp[x][y-1].type == Tile::EMPTY)
 						m_mapUp[x][y-1].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
-					if (m_mapUp[x][y + 1].type == Tile::EMPTY)
+					if (m_mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(m_mapDown[x][y].type))
 						m_mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_RIGHT;
 				}
 				if (right) {
@@ -437,7 +437,7 @@ void GameManager::launchGame()
 						m_mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
 					if (m_mapUp[x][y-1].type == Tile::EMPTY)
 						m_mapUp[x][y-1].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
-					if (m_mapUp[x][y+1].type == Tile::EMPTY)
+					if (m_mapUp[x][y+1].type == Tile::EMPTY && !isWalkable(m_mapDown[x][y].type))
 						m_mapUp[x][y+1].type = Tile::WALL_OUTER_FRONT_LEFT;
 				}
 			}
