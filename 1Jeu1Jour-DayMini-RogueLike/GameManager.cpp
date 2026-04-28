@@ -93,7 +93,10 @@ void GameManager::update(float _dt)
 	}
 
 	for (Entity* e : m_entities) {
-		e->update(_dt);
+		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * _dt;
+
+		if (m_map[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type != 2)
+			e->update(_dt);
 	}
 
 	for (size_t i = 0; i < m_entities.size(); i++) {
@@ -303,14 +306,12 @@ void GameManager::launchGame()
 			if ((m_map[x - 1][y].type == 1 && m_map[x + 1][y].type == 1) || (m_map[x][y - 1].type == 1 && m_map[x][y + 1].type == 1)) m_map[x][y].type = 1;
 
 			if (m_map[x - 1][y - 1].type == 1 && m_map[x][y - 1].type == 1 && m_map[x + 1][y - 1].type == 1 &&
-				m_map[x - 1][y    ].type == 1 && m_map[x][y + 1].type == 1 &&
+				m_map[x - 1][y].type == 1 && m_map[x][y + 1].type == 1 &&
 				m_map[x - 1][y + 1].type == 1 && m_map[x][y + 1].type == 1 && m_map[x + 1][y + 1].type == 1) m_map[x][y].type = 1;
 
 
 		}
 	}
-
-	//clear les petit block
 
 
 
@@ -415,7 +416,7 @@ void GameManager::createIntersection(SDL_FRect _rect)
 	std::vector<int> index = { 2, 0, 3, 1 };
 	int Cree = 1;
 	for (int i = 0; i < 4; i++) {
-		std::uniform_int_distribution<int> dist_exist(0, Cree * 4);
+		std::uniform_int_distribution<int> dist_exist(0, Cree * 3);
 		std::uniform_int_distribution<int> dist_whitch(0, 3 - i);
 		bool succes = dist_exist(m_mt) == 1;
 		int j = dist_whitch(m_mt);
@@ -464,9 +465,9 @@ void GameManager::createRect(SDL_FRect _rect)
 	for (size_t x = 0; x < _rect.w; x++) {
 		for (size_t y = 0; y < _rect.h; y++) {
 			if (x == 0 || x == _rect.w - 1 || y == 0 || y == _rect.h - 1) m_map[std::min(99, std::max(0, (int)(_rect.x + x)))][std::min(99, std::max(0, (int)(_rect.y + y)))] = { 2 };
-			else 
-				
-				
+			else
+
+
 				m_map[std::min(99, std::max(0, (int)(_rect.x + x)))][std::min(99, std::max(0, (int)(_rect.y + y)))] = { 1 };
 		}
 	}

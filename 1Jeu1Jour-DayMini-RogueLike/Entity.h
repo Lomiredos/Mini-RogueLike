@@ -30,6 +30,7 @@ public:
 	//VEL
 	void addVelocity(Vector2D _vel);
 	void setVelocity(Vector2D _vel) { m_velocity = _vel; }
+	Vector2D getVelocity() const { return m_velocity; }
 	
 	void setVelocityX(float _vel) { m_velocity.x = _vel; }
 	float getVelocityX() { return m_velocity.x; }
@@ -39,6 +40,7 @@ public:
 
 	//GET
 	SDL_FRect getRect() const { return m_rect; }
+	float getSpeed() const { return m_speed; }
 
 	//GENERAL
 	void correctPos(Vector2D _bounds);
