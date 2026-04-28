@@ -94,7 +94,7 @@ private:
 	void createRect(SDL_FRect _rect);
 
 	int CountWalkableSize();
-
+	void CountAdj(int _x, int _y, std::vector<std::pair<int, int>>& _visited);
 
 	bool mouseInRect(SDL_FRect _rect);
 	SDL_Rect getRectFromId(Tile _tile);

@@ -96,7 +96,6 @@ void GameManager::update(float _dt)
 
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * _dt;
-		NextPos.x += e->getVelocityX() * e->getSpeed() * _dt * 4;
 		if (isWalkable(m_mapDown[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type))
 			e->update(_dt);
 	}
@@ -211,7 +210,7 @@ void GameManager::render()
 		for (size_t y = 0; y < m_mapUp[x].size(); y++) {
 			if (m_mapUp[x][y].type == Tile::EMPTY) continue;
 			SDL_Rect srcRect = getRectFromId(m_mapUp[x][y].type);
-			
+
 			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
 			if (m_mapUp[x][y].type == Tile::WALL_TOP_LEFT) rect.w = 30; //juste moi je trouve que ca rend mieux
 			if (m_mapUp[x][y].type == Tile::WALL_TOP_RIGHT) rect.x += 2; //same
@@ -337,6 +336,24 @@ void GameManager::launchGame()
 				}
 			}
 		}
+
+		//virer les petit truc de con
+		for (size_t x = 2; x < m_mapDown.size() - 2; x++) {
+			for (size_t y = 2; y < m_mapDown[x].size() - 2; y++) {
+				if (!isWall(m_mapDown[x][y].type)) continue;
+
+				std::vector<std::pair<int, int>> group;
+				CountAdj(x, y, group);
+
+				if (group.size() < 9) {
+					for (auto& p : group)
+						m_mapDown[p.first][p.second].type = Tile::EMPTY;
+				}
+			}
+		}
+
+
+
 	} while (CountWalkableSize() < 500);
 
 
@@ -360,9 +377,18 @@ void GameManager::launchGame()
 
 				//le sol est en dessous
 				if (up) {
+
+					if (!isWalkable(m_mapUp[x + 1][y].type) && !isWalkable(m_mapDown[x + 1][y].type) && m_mapUp[x + 1][y - 1].type == Tile::EMPTY)
+						m_mapUp[x + 1][y - 1].type = Tile::WALL_OUTER_TOP_RIGHT;
+
+					if (!isWalkable(m_mapUp[x - 1][y].type) && !isWalkable(m_mapDown[x - 1][y].type) && m_mapUp[x - 1][y - 1].type == Tile::EMPTY)
+						m_mapUp[x - 1][y - 1].type = Tile::WALL_OUTER_TOP_LEFT;
+
+
 					if (isWall(m_mapDown[x - 1][y].type) && isWall(m_mapDown[x + 1][y].type)) {
 						m_mapDown[x][y].type = Tile::WALL_MID;
 						m_mapUp[x][y - 1].type = Tile::WALL_TOP_MID;
+
 					}
 					else if (isWall(m_mapDown[x - 1][y].type))
 					{
@@ -370,9 +396,9 @@ void GameManager::launchGame()
 
 						if (isWall(m_mapDown[x][y - 1].type))
 							m_mapUp[x][y - 1].type = Tile::WALL_EDGE_BOTTOM_RIGHT;
-						else
+						else {
 							m_mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
-
+						}
 					}
 					else
 					{
@@ -380,9 +406,11 @@ void GameManager::launchGame()
 
 						if (isWall(m_mapDown[x][y - 1].type))
 							m_mapUp[x][y - 1].type = Tile::WALL_EDGE_BOTTOM_LEFT;
-						else
+						else {
 							m_mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
-
+							if (m_mapUp[x + 1][y - 1].type == Tile::EMPTY && isWall(m_mapDown[x + 1][y].type))
+								m_mapUp[x + 1][y - 1].type = Tile::WALL_OUTER_TOP_RIGHT;
+						}
 					}
 				}
 
@@ -399,8 +427,11 @@ void GameManager::launchGame()
 
 						m_mapUp[x][y].type = Tile::WALL_MID;
 
-						if (!isWalkable(m_mapDown[x][y + 1].type))
+						if (!isWalkable(m_mapDown[x][y + 1].type)) {
 							m_mapUp[x][y].type = Tile::WALL_EDGE_MID_RIGHT;
+							if (m_mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(m_mapDown[x][y].type) && !isWall(m_mapDown[x][y + 1].type))
+								m_mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_LEFT;
+						}
 
 						m_mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
 
@@ -409,8 +440,11 @@ void GameManager::launchGame()
 
 
 						m_mapUp[x][y].type = Tile::WALL_MID;
-						if (!isWalkable(m_mapDown[x][y + 1].type))
+						if (!isWalkable(m_mapDown[x][y + 1].type)) {
 							m_mapUp[x][y].type = Tile::WALL_EDGE_MID_LEFT;
+							if (m_mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(m_mapDown[x][y].type) && !isWall(m_mapDown[x][y + 1].type))
+								m_mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_RIGHT;
+						}
 
 						m_mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
 
@@ -425,9 +459,9 @@ void GameManager::launchGame()
 					m_mapDown[x][y].type = Tile::EMPTY;
 					if (m_mapUp[x][y].type == Tile::EMPTY)
 						m_mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
-					if (m_mapUp[x][y-1].type == Tile::EMPTY)
-						m_mapUp[x][y-1].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
-					if (m_mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(m_mapDown[x][y].type))
+					if (m_mapUp[x][y - 1].type == Tile::EMPTY)
+						m_mapUp[x][y - 1].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
+					if (m_mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(m_mapDown[x][y].type) && !isWall(m_mapDown[x][y + 1].type))
 						m_mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_RIGHT;
 				}
 				if (right) {
@@ -435,10 +469,10 @@ void GameManager::launchGame()
 
 					if (m_mapUp[x][y].type == Tile::EMPTY)
 						m_mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
-					if (m_mapUp[x][y-1].type == Tile::EMPTY)
-						m_mapUp[x][y-1].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
-					if (m_mapUp[x][y+1].type == Tile::EMPTY && !isWalkable(m_mapDown[x][y].type))
-						m_mapUp[x][y+1].type = Tile::WALL_OUTER_FRONT_LEFT;
+					if (m_mapUp[x][y - 1].type == Tile::EMPTY)
+						m_mapUp[x][y - 1].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
+					if (m_mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(m_mapDown[x][y].type) && !isWall(m_mapDown[x][y + 1].type))
+						m_mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_LEFT;
 				}
 			}
 
@@ -597,25 +631,6 @@ void GameManager::createIntersection(SDL_FRect _rect)
 
 void GameManager::createRect(SDL_FRect _rect)
 {
-	/*
-	for (size_t x = 0; x < _rect.w; x++) {
-		int indexX = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.x + x)));
-		if (m_mapDown[indexX][std::min((int)m_mapDown.size() - 1, std::max(2, (int)_rect.y))].type <= 0) {
-			_rect.x -= 2;
-			break;
-		}
-	}
-
-	for (size_t y = 0; y < _rect.h; y++) {
-		int indexY = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.y + y)));
-		if (m_mapDown[std::min((int)m_mapDown.size() - 1, std::max(2, (int)_rect.x))][indexY].type <= 0) {
-			_rect.y -= 2;
-			break;
-		}
-
-	}
-
-	*/
 
 	for (size_t x = 0; x < _rect.w; x++) {
 		for (size_t y = 0; y < _rect.h; y++) {
@@ -646,10 +661,31 @@ int GameManager::CountWalkableSize()
 		for (size_t y = 0; y < m_mapDown[x].size(); y++) {
 			if (isWalkable(m_mapDown[x][y].type))
 				count++;
-		
+
 		}
 	}
 	return count;
+}
+
+void GameManager::CountAdj(int _x, int _y, std::vector<std::pair<int, int>>& _visited)
+{
+	// Si déjà visité ou hors bounds → stop
+	if (_x <= 1 || _x >= (int)m_mapDown.size() - 2) return;
+	if (_y <= 1 || _y >= (int)m_mapDown[_x].size() - 2) return;
+
+	// Si pas un mur → stop
+	if (!isWall(m_mapDown[_x][_y].type)) return;
+
+	// Si déjà dans la liste → stop
+	for (auto& p : _visited)
+		if (p.first == _x && p.second == _y) return;
+
+	_visited.push_back({ _x, _y });
+
+	CountAdj(_x - 1, _y, _visited);
+	CountAdj(_x + 1, _y, _visited);
+	CountAdj(_x, _y - 1, _visited);
+	CountAdj(_x, _y + 1, _visited);
 }
 
 
