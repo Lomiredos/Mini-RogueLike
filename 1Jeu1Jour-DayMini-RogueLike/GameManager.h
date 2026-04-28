@@ -27,6 +27,8 @@ class Entity;
 class Player;
 
 
+
+
 enum class GameState { START, MENU, PLAYING, WIN, PAUSE};
 class GameManager
 {
@@ -42,6 +44,7 @@ class GameManager
 	SoundManager& m_soundManager = SoundManager::getInstance();
 
 	std::vector<Entity*> m_entities;
+	std::vector<std::vector<Cell>> m_map;
 	Player* m_player;
 
 	Vector2D m_windowSize;
@@ -85,8 +88,11 @@ private:
 	void launchGame();
 
 	void createMaze(int _posX, int _posY);
-	void createRoom(SDL_FRect _rect);
-	void createTunnel(SDL_FRect _rect);
+	void createRoom(SDL_FRect _rect, bool _first);
+	void createTunnel(SDL_FRect _rect, float anchorX, float anchorY);
+	void createIntersection(SDL_FRect _rect);
+	void createRect(SDL_FRect _rect);
+
 
 
 	bool mouseInRect(SDL_FRect _rect);

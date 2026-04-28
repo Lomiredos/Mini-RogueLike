@@ -186,6 +186,19 @@ void GameManager::render()
 		return;
 	}
 
+
+	for (size_t x = 0; x < m_map.size(); x++) {
+		for (size_t y = 0; y < m_map[x].size(); y++) {
+			if (m_map[x][y].type == 0) SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
+			if (m_map[x][y].type == 2) SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
+			if (m_map[x][y].type == 1) continue;
+			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
+			rect.x -= m_cam.x;
+			rect.y -= m_cam.y;
+			SDL_RenderDrawRect(m_renderer, &rect);
+		}
+	}
+
 	for (Entity* e : m_entities) {
 		e->render(m_renderer, m_cam);
 	}
@@ -207,6 +220,7 @@ void GameManager::handleInput()
 		if (m_inputManager.IsKeyHeld(SDLK_d) || m_inputManager.IsKeyHeld(SDLK_RIGHT)) velx += 1;
 		if (m_inputManager.IsKeyHeld(SDLK_z) || m_inputManager.IsKeyHeld(SDLK_UP))    vely -= 1;
 		if (m_inputManager.IsKeyHeld(SDLK_s) || m_inputManager.IsKeyHeld(SDLK_DOWN))  vely += 1;
+		if (m_inputManager.IsKeyDown(SDLK_g))  launchGame();
 
 		Vector2D vel(velx, vely);
 		m_player->setVelocity(vel.Normalized());
@@ -253,48 +267,148 @@ void GameManager::renderText(const char* text, int x, int y, SDL_Color color, TT
 void GameManager::launchGame()
 {
 	m_state = GameState::PLAYING;
+
+
+	m_map.resize(100);
+	for (int i = 0; i < 100; i++) m_map[i].resize(100);
+
+	for (int i = 0; i < 100; i++) {
+		for (int j = 0; j < 100; j++) {
+			m_map[i][j].type = 0;
+		}
+	}
+
 	std::uniform_int_distribution<int> dist_pos(15, 45);
 
 
 	Vector2D pos = { (float)dist_pos(m_mt), (float)dist_pos(m_mt) };
 
 	SDL_FRect rect = { pos.x * 32, pos.y * 32, 16, 16 };
-	m_player = createEntity<Player>(rect, 0.3f);
+	if (m_player == nullptr)
+		m_player = createEntity<Player>(rect, 0.3f);
+	else
+		m_player->setPosition({ rect.x, rect.y });
+
+
+
 
 	createMaze(pos.x, pos.y);
+
+	//ouvrire les murs
+	for (size_t x = 2; x < m_map.size() - 2; x++) {
+		for (size_t y = 2; y < m_map[x].size() - 2; y++) {
+
+			if (m_map[x][y].type != 2) continue;
+
+			if ((m_map[x - 1][y].type == 1 && m_map[x + 1][y].type == 1) || (m_map[x][y - 1].type == 1 && m_map[x][y + 1].type == 1)) m_map[x][y].type = 1;
+
+
+		}
+	}
+
+
 
 
 }
 void GameManager::createMaze(int _posX, int _posY) {
+
 	std::uniform_int_distribution<int> dist_pos(0, 55);
 	std::uniform_int_distribution<int> dist_size(15, 22);
 
-	createRoom({ (float)_posX - 5, (float)_posY - 5 , 10, 10 });
+	createRoom({ (float)_posX - 5, (float)_posY - 5 , (float)dist_size(m_mt), (float)dist_size(m_mt) }, true);
+
+
 
 }
 
 
-void GameManager::createRoom(SDL_FRect _rect) {
+void GameManager::createRoom(SDL_FRect _rect, bool _first) {
 
-	SDL_FRect rect;
+	createRect(_rect);
+
+	std::uniform_int_distribution<int> dist_size(10, 19);
+	std::uniform_int_distribution<int> dist_large(4, 8);
+	std::uniform_int_distribution<int> dist_plaX(1, _rect.w);
+	std::uniform_int_distribution<int> dist_plaY(1, _rect.h);
+
+
+
+	bool exist[4];
+	std::vector<int> index = { 2, 0, 3, 1 };
+	int Cree = 1;
+	for (int i = 0; i < 4; i++) {
+		std::uniform_int_distribution<int> dist_exist(0, Cree * _first ? 2 : 4);
+		std::uniform_int_distribution<int> dist_whitch(0, 3 - i);
+		bool succes = dist_exist(m_mt) == 1;
+		int j = dist_whitch(m_mt);
+		exist[index[j]] = succes;
+		if (succes) Cree++;
+		index[j] = index[3 - i];
+	}
+
+	float size = 0;
+	float large = 0;
+	float pla = 0;
+
+
+	if (exist[0]) {
+		size = dist_size(m_mt);
+		large = dist_large(m_mt);
+		pla = std::max(large, (float)(dist_plaX(m_mt) - large));
+		createTunnel({ _rect.x + pla - large / 2, _rect.y - size + 1, large, size }, 0, 0);
+	}
+
+	if (exist[1]) {
+		size = dist_size(m_mt);
+		large = dist_large(m_mt);
+		pla = std::max(large, (float)(dist_plaX(m_mt) - large));
+		createTunnel({ _rect.x + pla - large / 2, _rect.y + _rect.h - 1, large, size }, 0, 1);
+	}
+
+	if (exist[2]) {
+		size = dist_size(m_mt);
+		large = dist_large(m_mt);
+		pla = std::max(large, (float)(dist_plaY(m_mt) - large));
+		createTunnel({ _rect.x - size + 1, _rect.y + pla - large / 2, size, large }, 0, 0);
+	}
+
+	if (exist[3]) {
+		size = dist_size(m_mt);
+		large = dist_large(m_mt);
+		pla = std::max(large, (float)(dist_plaY(m_mt) - large));
+		createTunnel({ _rect.x + _rect.w - 1, _rect.y + pla - large / 2, size, large }, 1, 0);
+	}
+
+}
+
+void GameManager::createTunnel(SDL_FRect _rect, float anchorX, float anchorY)
+{
+	createRect(_rect);
+
+	std::uniform_int_distribution<int> dist_what(1, 4);
+	std::uniform_int_distribution<int> dist_size(5, 12);
+	if (dist_what(m_mt) == 1)
+		createRoom({ _rect.x + _rect.w * anchorX - 1, _rect.y + _rect.h * anchorY - 1, std::min(_rect.w, _rect.h) + dist_size(m_mt), std::min(_rect.w, _rect.h) + dist_size(m_mt) }, false);
+	else
+		createIntersection({ _rect.x + _rect.w * anchorX - 1, _rect.y + _rect.h * anchorY - 1, std::min(_rect.w, _rect.h) + 2, std::min(_rect.w, _rect.h) + 2 });
+
+}
+
+void GameManager::createIntersection(SDL_FRect _rect)
+{
+	createRect(_rect);
+}
+
+void GameManager::createRect(SDL_FRect _rect)
+{
+
 	for (size_t x = 0; x < _rect.w; x++) {
-		rect = { _rect.x * 32 + x * 32, _rect.y * 32 , 32, 32 };
-		createEntity<Wall>(rect);
-
-		rect = { _rect.x * 32 + x * 32, _rect.y * 32 + _rect.h * 32, 32, 32 };
-		createEntity<Wall>(rect);
+		for (size_t y = 0; y < _rect.h; y++) {
+			if (x == 0 || x == _rect.w - 1 || y == 0 || y == _rect.h - 1) m_map[std::min(99, std::max(0, (int)(_rect.x + x)))][std::min(99, std::max(0, (int)(_rect.y + y)))] = { 2 };
+			else m_map[std::min(99, std::max(0, (int)(_rect.x + x)))][std::min(99, std::max(0, (int)(_rect.y + y)))] = { 1 };
+		}
 	}
 
-	for (size_t y = 0; y < _rect.h; y++) {
-		rect = { _rect.x * 32, _rect.y * 32 + y * 32, 32, 32 };
-		createEntity<Wall>(rect);
-
-		rect = { _rect.x * 32 + _rect.w * 32, _rect.y * 32 + y * 32, 32, 32 };
-		createEntity<Wall>(rect);
-	}
-
-	rect = { _rect.x * 32 + _rect.w * 32, _rect.y * 32 + _rect.h * 32, 32, 32 };
-	createEntity<Wall>(rect);
 }
 
 
