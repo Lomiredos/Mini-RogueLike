@@ -35,8 +35,8 @@ void MapRenderer::drawWalls(const std::vector<std::vector<Cell>>& mapUp, Camera 
 
 			SDL_Rect src = getRectFromId(mapUp[x][y].type);
 			SDL_Rect dst = { (int)(x * 32) - (int)cam.x, (int)(y * 32) - (int)cam.y, 32, 32 };
-			if (mapUp[x][y].type == Tile::WALL_TOP_LEFT)  dst.w = 30;
-			if (mapUp[x][y].type == Tile::WALL_TOP_RIGHT) dst.x += 2;
+			if (mapUp[x][y].type == Tile::WALL_TOP_LEFT)  { dst.x -= 2; dst.w = 34; }
+			if (mapUp[x][y].type == Tile::WALL_TOP_RIGHT) { dst.x += 2; dst.w = 34; }
 			SDL_RenderCopy(renderer, m_texture, &src, &dst);
 		}
 	}

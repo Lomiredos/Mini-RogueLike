@@ -11,11 +11,11 @@ class Player : public Entity
 	bool m_isDead = false;
 //	std::map<const char*, Animation*>;
 	StateMachine<Player>* m_Animation;
-	SDL_Rect textureRect;
-	SDL_Texture* m_texture;
+	SDL_Rect textureRect = {0, 0, 0, 0};
 
 public:
 	Player(SDL_FRect _rect, float _speed);
+	~Player();
 
 	void render(SDL_Renderer* _renderer, Camera _cam) override;
 	void reset(SDL_FRect _rect);

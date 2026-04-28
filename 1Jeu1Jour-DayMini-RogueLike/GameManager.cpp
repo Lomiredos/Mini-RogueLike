@@ -83,9 +83,9 @@ void GameManager::update(float dt)
 
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
-		int tx = (int)((NextPos.x + m_player->getRect().w / 2 * (m_player->getVelocityX() < 0 ? -1 : 1)) / 32);
+		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32);
 		int ty = (int)(NextPos.y / 32);
-		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown.size()) continue;
+		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown[tx].size()) continue;
 
 		if (isWalkable(m_mapDown[tx][ty].type))
 			e->update(dt);
@@ -216,7 +216,7 @@ void GameManager::launchGame()
 	if (m_player == nullptr)
 		m_player = createEntity<Player>(spawnRect, 0.3f);
 	else
-		m_player->setPosition({ spawnRect.x, spawnRect.y });
+		m_player->setPosition({ spawnRect.x, spawnRect.y }, 0, 0);
 }
 
 bool GameManager::mouseInRect(SDL_FRect rect)

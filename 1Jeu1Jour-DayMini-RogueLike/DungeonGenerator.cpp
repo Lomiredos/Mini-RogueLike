@@ -3,7 +3,7 @@
 #include <unordered_set>
 
 static constexpr int MAP_SIZE   = 110;
-static constexpr int MAP_MARGIN = 11; // MAP_SIZE / 10
+static constexpr int MAP_MARGIN = 11;
 
 Vector2D DungeonGenerator::generate(
 	std::vector<std::vector<Cell>>& mapDown,
@@ -41,7 +41,7 @@ Vector2D DungeonGenerator::generate(
 			}
 		}
 
-		// Supprimer les îlots trop petits pour être correctement tilés
+		// Supprimer les ilots trop petits
 		for (int x = 2; x < MAP_SIZE - 2; x++) {
 			for (int y = 2; y < MAP_SIZE - 2; y++) {
 				if (!isWall(mapDown[x][y].type)) continue;
@@ -57,8 +57,10 @@ Vector2D DungeonGenerator::generate(
 					minY = std::min(minY, p.second); maxY = std::max(maxY, p.second);
 				}
 
-				// Un îlot doit faire au moins 3 tuiles dans chaque dimension pour bien tiler
-				if ((maxX - minX + 1) < 3 || (maxY - minY + 1) < 3) {
+				// Un ilot doit faire minimum 2x3 (ou 3x2) pour bien tiler
+				int dimX = maxX - minX + 1;
+				int dimY = maxY - minY + 1;
+				if (std::min(dimX, dimY) < 2 || std::max(dimX, dimY) < 3) {
 					for (auto& p : group)
 						mapDown[p.first][p.second].type = Tile::EMPTY;
 				}
@@ -119,7 +121,7 @@ Vector2D DungeonGenerator::generate(
 						mapUp[x][y].type = Tile::WALL_MID;
 						if (!isWalkable(mapDown[x][y + 1].type)) {
 							mapUp[x][y].type = Tile::WALL_EDGE_MID_RIGHT;
-							if (mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(mapDown[x][y].type) && !isWall(mapDown[x][y + 1].type))
+							if (mapUp[x][y + 1].type == Tile::EMPTY && !isWall(mapDown[x][y + 1].type))
 								mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_LEFT;
 						}
 						mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
@@ -128,7 +130,7 @@ Vector2D DungeonGenerator::generate(
 						mapUp[x][y].type = Tile::WALL_MID;
 						if (!isWalkable(mapDown[x][y + 1].type)) {
 							mapUp[x][y].type = Tile::WALL_EDGE_MID_LEFT;
-							if (mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(mapDown[x][y].type) && !isWall(mapDown[x][y + 1].type))
+							if (mapUp[x][y + 1].type == Tile::EMPTY && !isWall(mapDown[x][y + 1].type))
 								mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_RIGHT;
 						}
 						mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
@@ -170,7 +172,7 @@ void DungeonGenerator::createRoom(SDL_FRect rect, bool first)
 {
 	createRect(rect);
 
-	std::uniform_int_distribution<int> dist_size(10, rect.w == rect.h ? (int)rect.w : (int)std::max(rect.w, rect.h));
+	std::uniform_int_distribution<int> dist_size(10, std::max(10, rect.w == rect.h ? (int)rect.w : (int)std::max(rect.w, rect.h)));
 	std::uniform_int_distribution<int> dist_large(4, 8);
 	std::uniform_int_distribution<int> dist_plaX(1, (int)rect.w);
 	std::uniform_int_distribution<int> dist_plaY(1, (int)rect.h);

@@ -20,7 +20,7 @@ StateMachine<T>::~StateMachine()
 template<typename T>
 void StateMachine<T>::SetState(int state)
 {
-	if (mCurrentState > 0 && mCurrentState < mActions.size())
+	if (mCurrentState >= 0 && mCurrentState < (int)mActions.size())
 		mActions[mCurrentState]->OnEnd(mOwner);
 
 	mCurrentState = state;
