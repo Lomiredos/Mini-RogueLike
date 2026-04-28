@@ -10,11 +10,9 @@ class Player : public Entity
 {
 	bool m_isDead = false;
 //	std::map<const char*, Animation*>;
-	Animation* m_animation; // test
 	StateMachine<Player>* m_Animation;
-
+	SDL_Rect textureRect;
 	SDL_Texture* m_texture;
-
 
 public:
 	Player(SDL_FRect _rect, float _speed);
@@ -28,8 +26,6 @@ public:
 
 	bool isDead() const { return m_isDead; }
 
-
-	//temp
-	Animation* getAnimation() { return m_animation; }
-	//friend class PlayerAction;
+	friend class IdlePlayerAction;
+	friend class MovePlayerAction;
 };

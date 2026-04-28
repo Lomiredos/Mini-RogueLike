@@ -19,6 +19,12 @@
     <Filter Include="Fichiers d%27en-tête\StateMachine">
       <UniqueIdentifier>{e5a82e10-d2a8-41a7-9bea-7d77b7fb06c4}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Fichiers sources\StateMachine\Player">
+      <UniqueIdentifier>{bcbaeab8-3531-4d2d-98bf-fc6f77198159}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Fichiers d%27en-tête\StateMachine\Player">
+      <UniqueIdentifier>{b533eaed-e280-45f5-95c0-74ef99cf4430}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Entity.cpp">
@@ -51,14 +57,17 @@
     <ClCompile Include="Animation.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
-    <ClCompile Include="PlayerCondition.cpp">
-      <Filter>Fichiers sources\StateMachine</Filter>
-    </ClCompile>
     <ClCompile Include="PlayerAction.cpp">
-      <Filter>Fichiers sources\StateMachine</Filter>
+      <Filter>Fichiers sources\StateMachine\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerCondition.cpp">
+      <Filter>Fichiers sources\StateMachine\Player</Filter>
     </ClCompile>
     <ClCompile Include="PlayerTransition.cpp">
-      <Filter>Fichiers sources\StateMachine</Filter>
+      <Filter>Fichiers sources\StateMachine\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy.cpp">
+      <Filter>Fichiers sources</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -101,14 +110,17 @@
     <ClInclude Include="Player.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
-    <ClInclude Include="PlayerCondition.h">
-      <Filter>Fichiers d%27en-tête\StateMachine</Filter>
-    </ClInclude>
     <ClInclude Include="PlayerAction.h">
-      <Filter>Fichiers d%27en-tête\StateMachine</Filter>
+      <Filter>Fichiers d%27en-tête\StateMachine\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerCondition.h">
+      <Filter>Fichiers d%27en-tête\StateMachine\Player</Filter>
     </ClInclude>
     <ClInclude Include="PlayerTransition.h">
-      <Filter>Fichiers d%27en-tête\StateMachine</Filter>
+      <Filter>Fichiers d%27en-tête\StateMachine\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

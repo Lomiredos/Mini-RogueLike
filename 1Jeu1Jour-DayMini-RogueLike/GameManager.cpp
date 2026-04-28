@@ -255,11 +255,11 @@ void GameManager::launchGame()
 	m_state = GameState::PLAYING;
 	std::uniform_int_distribution<int> dist_pos(15, 45);
 
-
 	Vector2D pos = { (float)dist_pos(m_mt), (float)dist_pos(m_mt) };
 
-	SDL_FRect rect = { pos.x * 32, pos.y * 32, 16, 16 };
+	SDL_FRect rect = { pos.x * 32, pos.y * 32,32, 56 };
 	m_player = createEntity<Player>(rect, 0.3f);
+
 
 	createMaze(pos.x, pos.y);
 
