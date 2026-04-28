@@ -211,7 +211,10 @@ void GameManager::render()
 		for (size_t y = 0; y < m_mapUp[x].size(); y++) {
 			if (m_mapUp[x][y].type == Tile::EMPTY) continue;
 			SDL_Rect srcRect = getRectFromId(m_mapUp[x][y].type);
+			
 			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
+			if (m_mapUp[x][y].type == Tile::WALL_TOP_LEFT) rect.w = 30; //juste moi je trouve que ca rend mieux
+			if (m_mapUp[x][y].type == Tile::WALL_TOP_RIGHT) rect.x += 2; //same
 			rect.x -= m_cam.x;
 			rect.y -= m_cam.y;
 			SDL_RenderCopy(m_renderer, m_texture, &srcRect, &rect);
@@ -284,60 +287,64 @@ void GameManager::launchGame()
 {
 	m_state = GameState::PLAYING;
 
+	do {
+		m_mapDown.resize(110);
+		for (int i = 0; i < m_mapDown.size(); i++) m_mapDown[i].resize(m_mapDown.size());
 
-	m_mapDown.resize(100);
-	for (int i = 0; i < m_mapDown.size(); i++) m_mapDown[i].resize(m_mapDown.size());
-
-	for (int i = 0; i < m_mapDown.size(); i++) {
-		for (int j = 0; j < m_mapDown.size(); j++) {
-			m_mapDown[i][j].type = Tile::EMPTY;
-		}
-	}
-
-	m_mapUp.resize(100);
-	for (int i = 0; i < m_mapUp.size(); i++) m_mapUp[i].resize(m_mapUp.size());
-
-	for (int i = 0; i < m_mapUp.size(); i++) {
-		for (int j = 0; j < m_mapUp.size(); j++) {
-			m_mapUp[i][j].type = Tile::EMPTY;
-		}
-	}
-
-
-	std::uniform_int_distribution<int> dist_pos(15, 45);
-
-
-	Vector2D pos = { (float)dist_pos(m_mt), (float)dist_pos(m_mt) };
-
-	SDL_FRect rect = { pos.x * 32, pos.y * 32, 24, 24 };
-	if (m_player == nullptr)
-		m_player = createEntity<Player>(rect, 0.3f);
-	else
-		m_player->setPosition({ rect.x, rect.y });
-
-
-
-
-	createMaze(pos.x, pos.y);
-
-	//ouvrire les murs
-	for (size_t x = 1; x < m_mapDown.size() - 2; x++) {
-		for (size_t y = 1; y < m_mapDown[x].size() - 2; y++) {
-
-			if (isWalkable(m_mapDown[x][y].type)) continue;
-
-			if (isWalkable(m_mapDown[x - 1][y].type) && isWalkable(m_mapDown[x + 1][y].type) || (isWalkable(m_mapDown[x][y - 1].type) && isWalkable(m_mapDown[x][y + 1].type))) {
-
-				std::uniform_int_distribution<int> dist_isBreak(1, 4);
-				std::uniform_int_distribution<int> dist_floor(1, 8);
-				m_mapDown[x][y] = { (Tile)(dist_isBreak(m_mt) == 1 ? (dist_floor(m_mt)) : 1) };
+		for (int i = 0; i < m_mapDown.size(); i++) {
+			for (int j = 0; j < m_mapDown.size(); j++) {
+				m_mapDown[i][j].type = Tile::EMPTY;
 			}
 		}
-	}
+
+		m_mapUp.resize(110);
+		for (int i = 0; i < m_mapUp.size(); i++) m_mapUp[i].resize(m_mapUp.size());
+
+		for (int i = 0; i < m_mapUp.size(); i++) {
+			for (int j = 0; j < m_mapUp.size(); j++) {
+				m_mapUp[i][j].type = Tile::EMPTY;
+			}
+		}
+
+
+		std::uniform_int_distribution<int> dist_pos(15, 45);
+
+
+		Vector2D pos = { (float)dist_pos(m_mt), (float)dist_pos(m_mt) };
+
+		SDL_FRect rect = { pos.x * 32, pos.y * 32, 24, 24 };
+		if (m_player == nullptr)
+			m_player = createEntity<Player>(rect, 0.3f);
+		else
+			m_player->setPosition({ rect.x, rect.y });
+
+
+
+
+		createMaze(pos.x, pos.y);
+
+		//ouvrire les murs
+		for (size_t x = 1; x < m_mapDown.size() - 2; x++) {
+			for (size_t y = 1; y < m_mapDown[x].size() - 2; y++) {
+
+				if (isWalkable(m_mapDown[x][y].type)) continue;
+
+				if (isWalkable(m_mapDown[x - 1][y].type) && isWalkable(m_mapDown[x + 1][y].type) || (isWalkable(m_mapDown[x][y - 1].type) && isWalkable(m_mapDown[x][y + 1].type))) {
+
+					std::uniform_int_distribution<int> dist_isBreak(1, 4);
+					std::uniform_int_distribution<int> dist_floor(1, 8);
+					m_mapDown[x][y] = { (Tile)(dist_isBreak(m_mt) == 1 ? (dist_floor(m_mt)) : 1) };
+				}
+			}
+		}
+	} while (CountWalkableSize() < 500);
+
+
 
 	//-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 	for (size_t x = m_mapDown.size() - 2; x > 1; x--) {
 		for (size_t y = m_mapDown[x].size() - 2; y > 1; y--) {
+
 
 			if (isWalkable(m_mapDown[x][y].type)) continue;
 
@@ -395,8 +402,7 @@ void GameManager::launchGame()
 						if (!isWalkable(m_mapDown[x][y + 1].type))
 							m_mapUp[x][y].type = Tile::WALL_EDGE_MID_RIGHT;
 
-						if (m_mapUp[x][y - 1].type == Tile::EMPTY)
-							m_mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
+						m_mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
 
 					}
 					else {
@@ -405,8 +411,9 @@ void GameManager::launchGame()
 						m_mapUp[x][y].type = Tile::WALL_MID;
 						if (!isWalkable(m_mapDown[x][y + 1].type))
 							m_mapUp[x][y].type = Tile::WALL_EDGE_MID_LEFT;
-						if (m_mapUp[x][y - 1].type == Tile::EMPTY)
-							m_mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
+
+						m_mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
+
 
 					}
 				}
@@ -418,12 +425,20 @@ void GameManager::launchGame()
 					m_mapDown[x][y].type = Tile::EMPTY;
 					if (m_mapUp[x][y].type == Tile::EMPTY)
 						m_mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
+					if (m_mapUp[x][y-1].type == Tile::EMPTY)
+						m_mapUp[x][y-1].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
+					if (m_mapUp[x][y + 1].type == Tile::EMPTY)
+						m_mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_RIGHT;
 				}
 				if (right) {
 					m_mapDown[x][y].type = Tile::EMPTY;
 
 					if (m_mapUp[x][y].type == Tile::EMPTY)
 						m_mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
+					if (m_mapUp[x][y-1].type == Tile::EMPTY)
+						m_mapUp[x][y-1].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
+					if (m_mapUp[x][y+1].type == Tile::EMPTY)
+						m_mapUp[x][y+1].type = Tile::WALL_OUTER_FRONT_LEFT;
 				}
 			}
 
@@ -440,7 +455,7 @@ void GameManager::launchGame()
 }
 void GameManager::createMaze(int _posX, int _posY) {
 
-	std::uniform_int_distribution<int> dist_pos(0, 55);
+	std::uniform_int_distribution<int> dist_pos(10, 80);
 	std::uniform_int_distribution<int> dist_size(15, 22);
 
 	createRoom({ (float)_posX - 5, (float)_posY - 5 , (float)dist_size(m_mt), (float)dist_size(m_mt) }, true);
@@ -606,8 +621,8 @@ void GameManager::createRect(SDL_FRect _rect)
 		for (size_t y = 0; y < _rect.h; y++) {
 
 
-			int indexX = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.x + x)));
-			int indexY = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.y + y)));
+			int indexX = std::min((int)(m_mapDown.size() - 1 - m_mapDown.size() / 10), std::max(2 + (int)m_mapDown.size() / 10, (int)(_rect.x + x)));
+			int indexY = std::min((int)(m_mapDown.size() - 1 - m_mapDown.size() / 10), std::max(2 + (int)m_mapDown.size() / 10, (int)(_rect.y + y)));
 
 			if (isWalkable(m_mapDown[indexX][indexY].type)) continue;
 
@@ -622,6 +637,19 @@ void GameManager::createRect(SDL_FRect _rect)
 			}
 		}
 	}
+}
+
+int GameManager::CountWalkableSize()
+{
+	int count = 0;
+	for (size_t x = 0; x < m_mapDown.size(); x++) {
+		for (size_t y = 0; y < m_mapDown[x].size(); y++) {
+			if (isWalkable(m_mapDown[x][y].type))
+				count++;
+		
+		}
+	}
+	return count;
 }
 
 

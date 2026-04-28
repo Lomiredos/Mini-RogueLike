@@ -93,6 +93,7 @@ private:
 	void createIntersection(SDL_FRect _rect);
 	void createRect(SDL_FRect _rect);
 
+	int CountWalkableSize();
 
 
 	bool mouseInRect(SDL_FRect _rect);
