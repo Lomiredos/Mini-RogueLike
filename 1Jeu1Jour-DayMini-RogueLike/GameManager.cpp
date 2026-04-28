@@ -383,29 +383,30 @@ void GameManager::launchGame()
 				else if (down) { // condtion initile mais au cas ou
 					m_mapDown[x][y].type = Tile::EMPTY;
 
-					if (isWall(m_mapDown[x - 1][y].type) && isWall(m_mapDown[x + 1][y].type)) {
+					if (!isWalkable(m_mapDown[x - 1][y].type) && !isWalkable(m_mapDown[x + 1][y].type)) {
 						m_mapUp[x][y].type = Tile::WALL_MID;
 						m_mapUp[x][y - 1].type = Tile::WALL_TOP_MID;
 
 					}
-					else if (isWall(m_mapDown[x - 1][y].type)) {
+					else if (!isWalkable(m_mapDown[x - 1][y].type)) {
 
 						m_mapUp[x][y].type = Tile::WALL_MID;
 
-						if (isWall(m_mapDown[x][y + 1].type))
-							m_mapUp[x][y].type = Tile::EMPTY;
+						if (!isWalkable(m_mapDown[x][y + 1].type))
+							m_mapUp[x][y].type = Tile::WALL_EDGE_MID_RIGHT;
 
-						m_mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
+						if (m_mapUp[x][y - 1].type == Tile::EMPTY)
+							m_mapUp[x][y - 1].type = Tile::WALL_TOP_LEFT;
 
 					}
 					else {
 
 
 						m_mapUp[x][y].type = Tile::WALL_MID;
-						if (isWall(m_mapDown[x][y + 1].type))
-							m_mapUp[x][y].type = Tile::EMPTY;
-
-						m_mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
+						if (!isWalkable(m_mapDown[x][y + 1].type))
+							m_mapUp[x][y].type = Tile::WALL_EDGE_MID_LEFT;
+						if (m_mapUp[x][y - 1].type == Tile::EMPTY)
+							m_mapUp[x][y - 1].type = Tile::WALL_TOP_RIGHT;
 
 					}
 				}
