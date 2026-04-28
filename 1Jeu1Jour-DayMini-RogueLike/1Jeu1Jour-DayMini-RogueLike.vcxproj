@@ -132,10 +132,12 @@
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="Enemy.cpp" />
+    <ClCompile Include="DungeonGenerator.cpp" />
     <ClCompile Include="Entity.cpp" />
     <ClCompile Include="GameManager.cpp" />
     <ClCompile Include="InputManager.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MapRenderer.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerAction.cpp" />
     <ClCompile Include="PlayerCondition.cpp" />
@@ -143,16 +145,17 @@
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Utils.cpp" />
     <ClCompile Include="Vector2D.cpp" />
-    <ClCompile Include="Wall.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Action.h" />
     <ClInclude Include="Animation.h" />
     <ClInclude Include="Condition.h" />
     <ClInclude Include="Enemy.h" />
+    <ClInclude Include="DungeonGenerator.h" />
     <ClInclude Include="Entity.h" />
     <ClInclude Include="GameManager.h" />
     <ClInclude Include="InputManager.h" />
+    <ClInclude Include="MapRenderer.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerAction.h" />
     <ClInclude Include="PlayerCondition.h" />
@@ -162,7 +165,6 @@
     <ClInclude Include="Transition.h" />
     <ClInclude Include="Utils.h" />
     <ClInclude Include="Vector2D.h" />
-    <ClInclude Include="Wall.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Action.inl" />

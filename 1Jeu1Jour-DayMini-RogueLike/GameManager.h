@@ -1,14 +1,14 @@
 #pragma once
 #include <SDL.h>
 #include <SDL_ttf.h>
-#include <SDL_image.h>
 #include <vector>
-#include <string>
 #include <random>
 
 #include "InputManager.h"
 #include "SoundManager.h"
 #include "Utils.h"
+#include "DungeonGenerator.h"
+#include "MapRenderer.h"
 
 struct Clock
 {
@@ -26,32 +26,35 @@ struct Clock
 class Entity;
 class Player;
 
+enum class GameState { START, MENU, PLAYING, WIN, PAUSE };
 
-enum class GameState { START, MENU, PLAYING, WIN, PAUSE};
 class GameManager
 {
 	GameState m_state = GameState::START;
 
-	SDL_Window* m_window = nullptr;
+	SDL_Window*   m_window   = nullptr;
 	SDL_Renderer* m_renderer = nullptr;
-	Clock m_clock;
+	Clock         m_clock;
 	static std::mt19937 m_mt;
-
 
 	InputManager& m_inputManager = InputManager::getInstance();
 	SoundManager& m_soundManager = SoundManager::getInstance();
 
-	std::vector<Entity*> m_entities;
-	Player* m_player;
+	DungeonGenerator m_dungeonGenerator;
+	MapRenderer      m_mapRenderer;
+
+	std::vector<Entity*>           m_entities;
+	std::vector<std::vector<Cell>> m_mapDown;
+	std::vector<std::vector<Cell>> m_mapUp;
+	Player* m_player = nullptr;
 
 	Vector2D m_windowSize;
+	Camera   m_cam;
 
-	Camera m_cam;
-
-	TTF_Font* m_font = nullptr;
+	TTF_Font* m_font      = nullptr;
 	TTF_Font* m_fontSmall = nullptr;
 
-	bool m_running;
+	bool m_running = false;
 
 public:
 
@@ -60,15 +63,13 @@ public:
 		return instance;
 	}
 
-	int init(const char* _title, int _width, int _height, Uint32 _flags);
+	int  init(const char* title, int width, int height, Uint32 flags);
 	void run();
 	void clean();
 
 	template<typename T, typename... Args>
 	T* createEntity(Args&&... args) {
-
-		static_assert(std::is_base_of<Entity, T>::value, "T must be derived from Entity"); //thx Peter
-
+		static_assert(std::is_base_of<Entity, T>::value, "T must be derived from Entity");
 		T* entity = new T(std::forward<Args>(args)...);
 		m_entities.push_back(entity);
 		return entity;
@@ -79,19 +80,11 @@ public:
 
 private:
 
-	void update(float _dt);
+	void update(float dt);
 	void render();
 	void handleInput();
 
-	bool isInBounds(SDL_FRect _screenBounds, SDL_FRect _entityBounds);
 	void renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered = false);
 	void launchGame();
-
-	void createMaze(int _posX, int _posY);
-	void createRoom(SDL_FRect _rect);
-	void createTunnel(SDL_FRect _rect);
-
-
-	bool mouseInRect(SDL_FRect _rect);
+	bool mouseInRect(SDL_FRect rect);
 };
-
