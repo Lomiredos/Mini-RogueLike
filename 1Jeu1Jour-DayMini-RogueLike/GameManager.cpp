@@ -19,7 +19,7 @@ int GameManager::init(const char* _title, int _width, int _height, Uint32 _flags
 	//Load de tous SDL
 	if (SDL_Init(SDL_INIT_VIDEO) != 0) return 1;
 
-	m_window = SDL_CreateWindow("_titme",
+	m_window = SDL_CreateWindow(_title,
 		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 		_width, _height, _flags);
 	if (!m_window) return 1;
@@ -96,6 +96,9 @@ void GameManager::update(float _dt)
 
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * _dt;
+		int tx = (int)(NextPos.x / 32), ty = (int)(NextPos.y / 32);
+		if (tx < 0 || ty < 0 || tx >= m_mapDown.size() || ty >= m_mapDown.size()) continue;
+
 		if (isWalkable(m_mapDown[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type))
 			e->update(_dt);
 	}
