@@ -44,6 +44,8 @@ int GameManager::init(const char* _title, int _width, int _height, Uint32 _flags
 
 	m_windowSize = { (float)_width, (float)_height };
 
+
+	m_texture = IMG_LoadTexture(m_renderer, "assets/TileSet.png");
 	m_soundManager.init();
 	m_soundManager.loadMusic("music", "assets/sounds/music.mp3");
 	m_soundManager.playMusic("music");
@@ -95,7 +97,7 @@ void GameManager::update(float _dt)
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * _dt;
 
-		if (m_map[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type > 0)
+		if (m_mapDown[(int)(NextPos.x / 32)][(int)(NextPos.y / 32)].type > 0)
 			e->update(_dt);
 	}
 
@@ -189,15 +191,14 @@ void GameManager::render()
 		return;
 	}
 
-
-	for (size_t x = 0; x < m_map.size(); x++) {
-		for (size_t y = 0; y < m_map[x].size(); y++) {
-			if (m_map[x][y].type == 0) SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
-			if (m_map[x][y].type < 0) SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
-			if (m_map[x][y].type == 1) continue;
+	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_ADD);
+	for (size_t x = 0; x < m_mapDown.size(); x++) {
+		for (size_t y = 0; y < m_mapDown[x].size(); y++) {
+			
 			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
 			rect.x -= m_cam.x;
 			rect.y -= m_cam.y;
+			setColorFromId(m_mapDown[x][y].type);
 			SDL_RenderDrawRect(m_renderer, &rect);
 		}
 	}
@@ -206,9 +207,30 @@ void GameManager::render()
 		e->render(m_renderer, m_cam);
 	}
 
+	for (size_t x = 0; x < m_mapUp.size(); x++) {
+		for (size_t y = 0; y < m_mapUp[x].size(); y++) {
+			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
+			rect.x -= m_cam.x;
+			rect.y -= m_cam.y;
+			setColorFromId(m_mapUp[x][y].type);
+			SDL_RenderDrawRect(m_renderer, &rect);
+		}
+	}
+
+
 	SDL_RenderPresent(m_renderer);
 }
 
+
+
+/*
+			SDL_Rect srcRect = getRectFromId(m_mapUp[x][y].type);
+			SDL_Rect rect = { x * 32, y * 32, 32, 32 };
+			rect.x -= m_cam.x;
+			rect.y -= m_cam.y;
+			SDL_RenderCopy(m_renderer, m_texture, &srcRect, &rect);
+
+*/
 void GameManager::handleInput()
 {
 	if (!m_inputManager.update()) { //quit par la croix
@@ -272,21 +294,31 @@ void GameManager::launchGame()
 	m_state = GameState::PLAYING;
 
 
-	m_map.resize(100);
-	for (int i = 0; i < m_map.size(); i++) m_map[i].resize(m_map.size());
+	m_mapDown.resize(100);
+	for (int i = 0; i < m_mapDown.size(); i++) m_mapDown[i].resize(m_mapDown.size());
 
-	for (int i = 0; i < m_map.size(); i++) {
-		for (int j = 0; j < m_map.size(); j++) {
-			m_map[i][j].type = 0;
+	for (int i = 0; i < m_mapDown.size(); i++) {
+		for (int j = 0; j < m_mapDown.size(); j++) {
+			m_mapDown[i][j].type = 0;
 		}
 	}
+
+	m_mapUp.resize(100);
+	for (int i = 0; i < m_mapUp.size(); i++) m_mapUp[i].resize(m_mapUp.size());
+
+	for (int i = 0; i < m_mapUp.size(); i++) {
+		for (int j = 0; j < m_mapUp.size(); j++) {
+			m_mapUp[i][j].type = 0;
+		}
+	}
+
 
 	std::uniform_int_distribution<int> dist_pos(15, 45);
 
 
 	Vector2D pos = { (float)dist_pos(m_mt), (float)dist_pos(m_mt) };
 
-	SDL_FRect rect = { pos.x * 32, pos.y * 32, 16, 16 };
+	SDL_FRect rect = { pos.x * 32, pos.y * 32, 24, 24 };
 	if (m_player == nullptr)
 		m_player = createEntity<Player>(rect, 0.3f);
 	else
@@ -298,45 +330,44 @@ void GameManager::launchGame()
 	createMaze(pos.x, pos.y);
 
 	//ouvrire les murs
-	for (size_t x = 1; x < m_map.size() - 2; x++) {
-		for (size_t y = 1; y < m_map[x].size() - 2; y++) {
+	for (size_t x = 1; x < m_mapDown.size() - 2; x++) {
+		for (size_t y = 1; y < m_mapDown[x].size() - 2; y++) {
 
-			if (m_map[x][y].type > 0) continue;
+			if (m_mapDown[x][y].type > 0) continue;
 
-			if ((m_map[x - 1][y].type == 1 && m_map[x + 1][y].type == 1) || (m_map[x][y - 1].type == 1 && m_map[x][y + 1].type == 1)) m_map[x][y].type = 1;
+			if ((m_mapDown[x - 1][y].type == 1 && m_mapDown[x + 1][y].type == 1) || (m_mapDown[x][y - 1].type == 1 && m_mapDown[x][y + 1].type == 1)) m_mapDown[x][y].type = 1;
 		}
 	}
 
+	
+	for (size_t x = 1; x < m_mapDown.size() - 2; x++) {
+		for (size_t y = 1; y < m_mapDown[x].size() - 2; y++) {
+
+			if (m_mapDown[x][y].type > 0) continue;
+
+			bool walls[4];
+
+			walls[0] = m_mapDown[x][y - 1].type < 0;
+			walls[1] = m_mapDown[x - 1][y].type < 0;
+			walls[2] = m_mapDown[x][y + 1].type < 0;
+			walls[3] = m_mapDown[x + 1][y].type < 0;
+
+			if (walls[1] && walls[3])
+			{
+				m_mapDown[x][y].type = -1;
+				m_mapUp[x][y - 1].type = 10;
+			}
 
 
-	std::vector<std::pair<int, int>> coordToDel;
-	for (size_t x = 0; x < m_map.size() - 1; x++) {
-
-		for (size_t y = 0; y < m_map[x].size() - 1; y++) {
-
-			if (m_map[x][y].type >= 0) continue;
-			int neiborg = 0;
-
-
-			if (x > 0            && m_map[x - 1][y].type < 0) neiborg++;
-			if (x < m_map.size() && m_map[x + 1][y].type < 0) neiborg++;
-			if (y > 0            && m_map[x][y - 1].type < 0) neiborg++;
-			if (y < m_map.size() && m_map[x][y + 1].type < 0) neiborg++;
-
-
-			if (neiborg == 1 ||neiborg > 2) {
-				//coordToDel.push_back({ x, y });
+			if (walls[0] && walls[1])
+			{
+				m_mapDown[x][y].type = -1;
+				m_mapDown[x][y-1].type = 11;
 			}
 
 		}
 	}
-
-
-	for (std::pair<int, int> pair : coordToDel) {
-		m_map[pair.first][pair.second].type = 1;
-	}
-	coordToDel.clear();
-
+	
 
 
 }
@@ -356,7 +387,7 @@ void GameManager::createRoom(SDL_FRect _rect, bool _first) {
 
 	createRect(_rect);
 
-	std::uniform_int_distribution<int> dist_size(10, std::max(_rect.w, _rect.h));
+	std::uniform_int_distribution<int> dist_size(10, _rect.w == _rect.h ? _rect.w : std::max(_rect.w, _rect.h));
 	std::uniform_int_distribution<int> dist_large(4, 8);
 	std::uniform_int_distribution<int> dist_plaX(1, _rect.w);
 	std::uniform_int_distribution<int> dist_plaY(1, _rect.h);
@@ -487,16 +518,16 @@ void GameManager::createRect(SDL_FRect _rect)
 {
 
 	for (size_t x = 0; x < _rect.w; x++) {
-		int indexX = std::min((int)(m_map.size() - 1), std::max(0, (int)(_rect.x + x)));
-		if (m_map[indexX][std::min((int)m_map.size()-1, std::max(0, (int)_rect.y))].type <= 0) {
+		int indexX = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.x + x)));
+		if (m_mapDown[indexX][std::min((int)m_mapDown.size() - 1, std::max(2, (int)_rect.y))].type <= 0) {
 			_rect.x -= 2;
 			break;
 		}
 	}
 
 	for (size_t y = 0; y < _rect.h; y++) {
-		int indexY = std::min((int)(m_map.size() - 1), std::max(0, (int)(_rect.y + y)));
-		if (m_map[std::min((int)m_map.size()-1, std::max(0, (int)_rect.x))][indexY].type <= 0) {
+		int indexY = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.y + y)));
+		if (m_mapDown[std::min((int)m_mapDown.size() - 1, std::max(2, (int)_rect.x))][indexY].type <= 0) {
 			_rect.y -= 2;
 			break;
 		}
@@ -507,16 +538,24 @@ void GameManager::createRect(SDL_FRect _rect)
 		for (size_t y = 0; y < _rect.h; y++) {
 
 
-			int indexX = std::min((int)(m_map.size() - 1), std::max(0, (int)(_rect.x + x)));
-			int indexY = std::min((int)(m_map.size() - 1), std::max(0, (int)(_rect.y + y)));
+			int indexX = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.x + x)));
+			int indexY = std::min((int)(m_mapDown.size() - 1), std::max(2, (int)(_rect.y + y)));
 
-			if (x == 0 || x == _rect.w - 1 ||
-				y == 0 || y == _rect.h - 1)  //les bord 
+			if (x == 0)
+				m_mapDown[indexX][indexY] = { -2 };
 
-				m_map[indexX][indexY] = { -1 };
+			else if (x == _rect.w - 1)
+				m_mapDown[indexX][indexY] = { -3 };
+			
+			else if (y == 0)
+				m_mapDown[indexX][indexY] = { -1 };
 
-			else
-				m_map[indexX][indexY] = { 1 };
+			else if (y == _rect.h - 1) {
+				m_mapDown[indexX][indexY] = { -1 };
+			}
+			else {
+				m_mapDown[indexX][indexY] = { 1 };
+			}
 		}
 	}
 
@@ -528,4 +567,36 @@ bool GameManager::mouseInRect(SDL_FRect _rect)
 	Vector2D mouse = m_inputManager.getMousePos();
 	return mouse.x >= _rect.x && mouse.x <= _rect.x + _rect.w
 		&& mouse.y >= _rect.y && mouse.y <= _rect.y + _rect.h;
+}
+
+SDL_Rect GameManager::getRectFromId(int _id)
+{
+	switch (_id) {
+	case(-1): return { 16, 16, 16, 16 };
+	case(-2): return { 0 , 148, 16, 16 };
+	case(-3): return { 16, 148, 16, 16 };
+	case(1): return { 16, 64, 16, 16 };
+	case(10): return { 16, 0, 16, 16 };
+	case(11): return { 48, 120, 16, 16 };
+
+	default: return { 0, 0, 0, 0 };
+	}
+
+}
+
+void GameManager::setColorFromId(int _id)
+{
+	switch (_id) {
+	case (0): SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 0);          return;
+	case (1): SDL_SetRenderDrawColor(m_renderer, 120, 0, 0, 255);      return;
+	case (2): SDL_SetRenderDrawColor(m_renderer, 120, 120, 0, 255);    return;
+	case (3): SDL_SetRenderDrawColor(m_renderer, 120, 120, 120, 255);  return;
+	case (4): SDL_SetRenderDrawColor(m_renderer, 0, 120, 0, 255);      return;
+	case (5): SDL_SetRenderDrawColor(m_renderer, 0, 120, 120, 255);    return;
+	case (-1): SDL_SetRenderDrawColor(m_renderer, 0, 0, 120, 255);     return;
+	case (-2): SDL_SetRenderDrawColor(m_renderer, 0, 0, 255, 255);     return;
+	case (-3): SDL_SetRenderDrawColor(m_renderer, 0, 255, 255, 255);   return;
+	case (-4): SDL_SetRenderDrawColor(m_renderer, 255, 255, 255, 255); return;
+	case (-5): SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);     return;
+	}
 }

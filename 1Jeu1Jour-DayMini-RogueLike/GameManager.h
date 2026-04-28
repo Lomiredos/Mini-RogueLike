@@ -43,8 +43,11 @@ class GameManager
 	InputManager& m_inputManager = InputManager::getInstance();
 	SoundManager& m_soundManager = SoundManager::getInstance();
 
+	SDL_Texture* m_texture;
+
 	std::vector<Entity*> m_entities;
-	std::vector<std::vector<Cell>> m_map;
+	std::vector<std::vector<Cell>> m_mapDown;
+	std::vector<std::vector<Cell>> m_mapUp;
 	Player* m_player;
 
 	Vector2D m_windowSize;
@@ -96,5 +99,7 @@ private:
 
 
 	bool mouseInRect(SDL_FRect _rect);
+	SDL_Rect getRectFromId(int _id);
+	void setColorFromId(int _id);
 };
 
