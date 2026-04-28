@@ -9,6 +9,7 @@ protected:
 	SDL_FRect m_rect;
 	Vector2D m_velocity;
 	float m_speed;
+	SDL_Texture* m_texture;
 
 public:
 

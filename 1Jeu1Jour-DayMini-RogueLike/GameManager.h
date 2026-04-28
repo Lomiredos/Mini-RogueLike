@@ -74,6 +74,9 @@ public:
 		return entity;
 	}
 
+	Player* getPlayer() const { return m_player; }
+	SDL_Renderer* getRenderer() const { return m_renderer; }
+
 private:
 
 	void update(float _dt);
