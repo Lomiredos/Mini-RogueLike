@@ -24,6 +24,7 @@ struct Clock
 };
 
 class Entity;
+class Enemy;
 class Player;
 
 enum class GameState { START, MENU, PLAYING, WIN, PAUSE };
@@ -61,6 +62,7 @@ class GameManager
 public:
 
 	static GameManager& getInstance() {
+
 		static GameManager instance;
 		return instance;
 	}

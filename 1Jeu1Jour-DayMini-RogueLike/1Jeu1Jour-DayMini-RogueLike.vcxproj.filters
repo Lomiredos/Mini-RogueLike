@@ -1,259 +1,212 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Filter Include="Fichiers sources">
+    <Filter Include="Sources">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête">
+    <Filter Include="Headers">
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
     </Filter>
-    <Filter Include="Fichiers de ressources">
+    <Filter Include="Resources">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Fichiers sources\StateMachine">
+    <Filter Include="Sources\StateMachine">
       <UniqueIdentifier>{55236ad0-7ed8-4471-bff9-944446a54b22}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête\StateMachine">
+    <Filter Include="Headers\StateMachine">
       <UniqueIdentifier>{e5a82e10-d2a8-41a7-9bea-7d77b7fb06c4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers sources\StateMachine\Player">
+    <Filter Include="Sources\StateMachine\Player">
       <UniqueIdentifier>{bcbaeab8-3531-4d2d-98bf-fc6f77198159}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête\StateMachine\Player">
+    <Filter Include="Headers\StateMachine\Player">
       <UniqueIdentifier>{b533eaed-e280-45f5-95c0-74ef99cf4430}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête\Maze">
-      <UniqueIdentifier>{4ae9e7f0-e32f-4f7b-9d82-c9645f141f5f}</UniqueIdentifier>
+    <Filter Include="Sources\StateMachine\Enemy">
+      <UniqueIdentifier>{A1B2C3D4-1234-5678-ABCD-EF1234567890}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête\Entity">
-      <UniqueIdentifier>{7a61edc4-c638-4b7e-b415-85ed2949335f}</UniqueIdentifier>
+    <Filter Include="Headers\StateMachine\Enemy">
+      <UniqueIdentifier>{B2C3D4E5-2345-6789-BCDE-F12345678901}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête\Utils">
-      <UniqueIdentifier>{b3a00eb9-30c4-484c-9bf1-7bc41960b04e}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Fichiers sources\Maze">
+    <Filter Include="Sources\Maze">
       <UniqueIdentifier>{49fa24a7-2711-4714-ac7f-76737c48fb70}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers sources\Managers">
+    <Filter Include="Headers\Maze">
+      <UniqueIdentifier>{4ae9e7f0-e32f-4f7b-9d82-c9645f141f5f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Managers">
       <UniqueIdentifier>{58f4ea5e-5bf4-4dc8-8ad6-2175037d5bb7}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête\Managers">
+    <Filter Include="Headers\Managers">
       <UniqueIdentifier>{51b0f623-a9de-4a20-86bd-9cb77f8e1129}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers sources\Entity">
+    <Filter Include="Sources\Entity">
       <UniqueIdentifier>{0469fb2c-f45e-4499-8019-875cf8b74251}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers sources\Utils">
+    <Filter Include="Headers\Entity">
+      <UniqueIdentifier>{7a61edc4-c638-4b7e-b415-85ed2949335f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sources\Utils">
       <UniqueIdentifier>{330e05d0-7091-4378-99d9-e569ad7a0314}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête\Visu">
-      <UniqueIdentifier>{b23db5a3-3e27-40ae-900c-ee41155f49ba}</UniqueIdentifier>
+    <Filter Include="Headers\Utils">
+      <UniqueIdentifier>{b3a00eb9-30c4-484c-9bf1-7bc41960b04e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers sources\visu">
-      <UniqueIdentifier>{e83124ae-080e-425e-ba8a-228051bdc828}</UniqueIdentifier>
-    <Filter Include="Fichiers sources\StateMachine\Enemie">
-      <UniqueIdentifier>{09b3b3c5-924b-4e5c-a8c9-6310b059e3eb}</UniqueIdentifier>
+    <Filter Include="Sources\Rendering">
+      <UniqueIdentifier>{D4E5F6A7-4567-89AB-DEF0-123456789003}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Fichiers d%27en-tête\StateMachine\Enemie">
-      <UniqueIdentifier>{f4a8a27a-d906-4b3b-80aa-080533445fbc}</UniqueIdentifier>
+    <Filter Include="Headers\Rendering">
+      <UniqueIdentifier>{C3D4E5F6-3456-789A-CDEF-012345678902}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
-    <ClCompile Include="SoundManager.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
-    <ClCompile Include="Vector2D.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
-    <ClCompile Include="Player.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
-    <ClCompile Include="Utils.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
-    <ClCompile Include="Animation.cpp">
-      <Filter>Fichiers sources</Filter>
-    </ClCompile>
-    <ClCompile Include="PlayerAction.cpp">
-      <Filter>Fichiers sources\StateMachine\Player</Filter>
-    </ClCompile>
-    <ClCompile Include="PlayerCondition.cpp">
-      <Filter>Fichiers sources\StateMachine\Player</Filter>
-    </ClCompile>
-    <ClCompile Include="PlayerTransition.cpp">
-      <Filter>Fichiers sources\StateMachine\Player</Filter>
-    </ClCompile>
-    <ClCompile Include="DungeonGenerator.cpp">
-      <Filter>Fichiers sources\Maze</Filter>
-    </ClCompile>
-    <ClCompile Include="Enemy.cpp">
-      <Filter>Fichiers sources\Entity</Filter>
-    </ClCompile>
-    <ClCompile Include="Entity.cpp">
-      <Filter>Fichiers sources\Entity</Filter>
+      <Filter>Sources</Filter>
     </ClCompile>
     <ClCompile Include="GameManager.cpp">
-      <Filter>Fichiers sources\Managers</Filter>
+      <Filter>Sources\Managers</Filter>
     </ClCompile>
     <ClCompile Include="InputManager.cpp">
-      <Filter>Fichiers sources\Managers</Filter>
-    </ClCompile>
-    <ClCompile Include="MapRenderer.cpp">
-      <Filter>Fichiers sources\Maze</Filter>
+      <Filter>Sources\Managers</Filter>
     </ClCompile>
     <ClCompile Include="SoundManager.cpp">
-      <Filter>Fichiers sources\Managers</Filter>
-    </ClCompile>
-    <ClCompile Include="Vector2D.cpp">
-      <Filter>Fichiers sources\Utils</Filter>
-    </ClCompile>
-    <ClCompile Include="Utils.cpp">
-      <Filter>Fichiers sources\Utils</Filter>
-    </ClCompile>
-    <ClCompile Include="Player.cpp">
-      <Filter>Fichiers sources\Entity</Filter>
+      <Filter>Sources\Managers</Filter>
     </ClCompile>
     <ClCompile Include="AssetsManager.cpp">
-      <Filter>Fichiers sources\Managers</Filter>
+      <Filter>Sources\Managers</Filter>
     </ClCompile>
-    <ClCompile Include="Animation.cpp">
-      <Filter>Fichiers sources\visu</Filter>
+    <ClCompile Include="Entity.cpp">
+      <Filter>Sources\Entity</Filter>
     </ClCompile>
-    <ClCompile Include="Texture.cpp">
-      <Filter>Fichiers sources\visu</Filter>
+    <ClCompile Include="Player.cpp">
+      <Filter>Sources\Entity</Filter>
+    </ClCompile>
+    <ClCompile Include="Enemy.cpp">
+      <Filter>Sources\Entity</Filter>
+    </ClCompile>
+    <ClCompile Include="Vector2D.cpp">
+      <Filter>Sources\Utils</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils.cpp">
+      <Filter>Sources\Utils</Filter>
     </ClCompile>
     <ClCompile Include="DungeonGenerator.cpp">
-      <Filter>Fichiers sources</Filter>
+      <Filter>Sources\Maze</Filter>
     </ClCompile>
     <ClCompile Include="MapRenderer.cpp">
-      <Filter>Fichiers sources</Filter>
+      <Filter>Sources\Maze</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation.cpp">
+      <Filter>Sources\Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="Texture.cpp">
+      <Filter>Sources\Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerAction.cpp">
+      <Filter>Sources\StateMachine\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerCondition.cpp">
+      <Filter>Sources\StateMachine\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerTransition.cpp">
+      <Filter>Sources\StateMachine\Player</Filter>
     </ClCompile>
     <ClCompile Include="EnemyAction.cpp">
-      <Filter>Fichiers sources\StateMachine\Enemie</Filter>
+      <Filter>Sources\StateMachine\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="EnemyCondition.cpp">
-      <Filter>Fichiers sources\StateMachine\Enemie</Filter>
+      <Filter>Sources\StateMachine\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="EnemyTransition.cpp">
-      <Filter>Fichiers sources\StateMachine\Enemie</Filter>
+      <Filter>Sources\StateMachine\Enemy</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Entity.h">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClInclude>
     <ClInclude Include="GameManager.h">
-      <Filter>Fichiers d%27en-tête</Filter>
+      <Filter>Headers\Managers</Filter>
     </ClInclude>
     <ClInclude Include="InputManager.h">
-      <Filter>Fichiers d%27en-tête</Filter>
+      <Filter>Headers\Managers</Filter>
     </ClInclude>
     <ClInclude Include="SoundManager.h">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClInclude>
-    <ClInclude Include="Utils.h">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClInclude>
-    <ClInclude Include="Vector2D.h">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClInclude>
-    <ClInclude Include="Animation.h">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClInclude>
-    <ClInclude Include="StateMachine.h">
-      <Filter>Fichiers d%27en-tête\StateMachine</Filter>
-    </ClInclude>
-    <ClInclude Include="Action.h">
-      <Filter>Fichiers d%27en-tête\StateMachine</Filter>
-    </ClInclude>
-    <ClInclude Include="Transition.h">
-      <Filter>Fichiers d%27en-tête\StateMachine</Filter>
-    </ClInclude>
-    <ClInclude Include="Condition.h">
-      <Filter>Fichiers d%27en-tête\StateMachine</Filter>
-    </ClInclude>
-    <ClInclude Include="PlayerAction.h">
-      <Filter>Fichiers d%27en-tête\StateMachine\Player</Filter>
-    </ClInclude>
-    <ClInclude Include="PlayerCondition.h">
-      <Filter>Fichiers d%27en-tête\StateMachine\Player</Filter>
-    </ClInclude>
-    <ClInclude Include="PlayerTransition.h">
-      <Filter>Fichiers d%27en-tête\StateMachine\Player</Filter>
-    </ClInclude>
-    <ClInclude Include="DungeonGenerator.h">
-      <Filter>Fichiers d%27en-tête\Maze</Filter>
-    </ClInclude>
-    <ClInclude Include="MapRenderer.h">
-      <Filter>Fichiers d%27en-tête\Maze</Filter>
-    </ClInclude>
-    <ClInclude Include="GameManager.h">
-      <Filter>Fichiers d%27en-tête\Managers</Filter>
-    </ClInclude>
-    <ClInclude Include="InputManager.h">
-      <Filter>Fichiers d%27en-tête\Managers</Filter>
-    </ClInclude>
-    <ClInclude Include="SoundManager.h">
-      <Filter>Fichiers d%27en-tête\Managers</Filter>
-    </ClInclude>
-    <ClInclude Include="Enemy.h">
-      <Filter>Fichiers d%27en-tête\Entity</Filter>
-    </ClInclude>
-    <ClInclude Include="Entity.h">
-      <Filter>Fichiers d%27en-tête\Entity</Filter>
-    </ClInclude>
-    <ClInclude Include="Player.h">
-      <Filter>Fichiers d%27en-tête\Entity</Filter>
-    </ClInclude>
-    <ClInclude Include="Vector2D.h">
-      <Filter>Fichiers d%27en-tête\Utils</Filter>
-    </ClInclude>
-    <ClInclude Include="Utils.h">
-      <Filter>Fichiers d%27en-tête\Utils</Filter>
+      <Filter>Headers\Managers</Filter>
     </ClInclude>
     <ClInclude Include="AssetsManager.h">
-      <Filter>Fichiers d%27en-tête\Managers</Filter>
+      <Filter>Headers\Managers</Filter>
     </ClInclude>
-    <ClInclude Include="Animation.h">
-      <Filter>Fichiers d%27en-tête\Visu</Filter>
+    <ClInclude Include="Entity.h">
+      <Filter>Headers\Entity</Filter>
     </ClInclude>
-    <ClInclude Include="Texture.h">
-      <Filter>Fichiers d%27en-tête\Visu</Filter>
+    <ClInclude Include="Player.h">
+      <Filter>Headers\Entity</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>Headers\Entity</Filter>
+    </ClInclude>
+    <ClInclude Include="Vector2D.h">
+      <Filter>Headers\Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils.h">
+      <Filter>Headers\Utils</Filter>
     </ClInclude>
     <ClInclude Include="DungeonGenerator.h">
-      <Filter>Fichiers d%27en-tête</Filter>
+      <Filter>Headers\Maze</Filter>
     </ClInclude>
     <ClInclude Include="MapRenderer.h">
-      <Filter>Fichiers d%27en-tête</Filter>
+      <Filter>Headers\Maze</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation.h">
+      <Filter>Headers\Rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="Texture.h">
+      <Filter>Headers\Rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="StateMachine.h">
+      <Filter>Headers\StateMachine</Filter>
+    </ClInclude>
+    <ClInclude Include="Action.h">
+      <Filter>Headers\StateMachine</Filter>
+    </ClInclude>
+    <ClInclude Include="Transition.h">
+      <Filter>Headers\StateMachine</Filter>
+    </ClInclude>
+    <ClInclude Include="Condition.h">
+      <Filter>Headers\StateMachine</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerAction.h">
+      <Filter>Headers\StateMachine\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerCondition.h">
+      <Filter>Headers\StateMachine\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerTransition.h">
+      <Filter>Headers\StateMachine\Player</Filter>
     </ClInclude>
     <ClInclude Include="EnemyAction.h">
-      <Filter>Fichiers d%27en-tête\StateMachine\Enemie</Filter>
+      <Filter>Headers\StateMachine\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="EnemyCondition.h">
-      <Filter>Fichiers d%27en-tête\StateMachine\Enemie</Filter>
+      <Filter>Headers\StateMachine\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="EnemyTransition.h">
-      <Filter>Fichiers d%27en-tête\StateMachine\Enemie</Filter>
+      <Filter>Headers\StateMachine\Enemy</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="StateMachine.inl">
-      <Filter>Fichiers sources\StateMachine</Filter>
+      <Filter>Headers\StateMachine</Filter>
     </None>
     <None Include="Action.inl">
-      <Filter>Fichiers sources\StateMachine</Filter>
+      <Filter>Headers\StateMachine</Filter>
     </None>
     <None Include="Transition.inl">
-      <Filter>Fichiers sources\StateMachine</Filter>
+      <Filter>Headers\StateMachine</Filter>
     </None>
     <None Include="Condition.inl">
-      <Filter>Fichiers sources\StateMachine</Filter>
+      <Filter>Headers\StateMachine</Filter>
     </None>
   </ItemGroup>
 </Project>
