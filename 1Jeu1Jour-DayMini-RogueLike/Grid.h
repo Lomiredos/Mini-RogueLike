@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector2D.h"
+#include <vector>
 
 struct MapCell
 {
@@ -10,16 +11,16 @@ struct MapCell
 class Grid
 {
 public:
-	static const int Width = 32;
-	static const int Height = 32;
+	int Width;
+	int Height;
 	float CellSize = 16;
 
-	bool blocked[Height][Width];
+	Grid(int width, int height);
 
+	std::vector<std::vector<bool>> blocked;
 	bool IsWalkable(int x, int y) const;
-
-	MapCell WorldToCell(float x, float y) const;
-	
+	MapCell WorldToCell(Vector2D pos) const;
 	Vector2D CellToWorld(MapCell c) const;
+
 };
 

@@ -16,7 +16,8 @@ Enemy::Enemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
 	MoveEnemyAction* walk = m_Animation->CreateAction<MoveEnemyAction>(2);
 	auto EnemyGoRun = walk->CreateTransition(1);
 	EnemyGoRun->AddCondition<EnemieMovingCondition>(1);
-
+	
+	mapGrid = new Grid(110*32,110*32);
 
 	m_Animation->SetState(1);
 
@@ -36,11 +37,13 @@ void Enemy::calculatePath()
 	Vector2D position = getPosition();
 	Vector2D playerPos = GameManager::getInstance().getPlayer()->getPosition();
 
-	path.clear();
-	MapCell start = mapGrid.WorldToCell(position.x, position.y);
-	MapCell goal = mapGrid.WorldToCell(playerPos.x, playerPos.y);
+	std::cout << playerPos.x << "  " << playerPos.y << std::endl;
 
-	path = PathFinder::getInstance()->FindPath(mapGrid, start, goal);
+	path.clear();
+	MapCell start = mapGrid->WorldToCell(position);
+	MapCell goal = mapGrid->WorldToCell(playerPos);
+
+	path = PathFinder::getInstance()->FindPath(*mapGrid, start, goal);
 }
 
 void Enemy::reset(SDL_FRect _rect)
@@ -49,7 +52,6 @@ void Enemy::reset(SDL_FRect _rect)
 	m_velocity = { 0, 0 };
 	m_isDead = false;
 }
-
 
 void Enemy::render(SDL_Renderer* _renderer, Camera _cam)
 {
@@ -73,7 +75,8 @@ void Enemy::update(float _dt)
 		calculatePath();
 
 	MapCell target = path[pathIndex];
-	Vector2D targetPos = mapGrid.CellToWorld(target);
+	Vector2D targetPos = mapGrid->CellToWorld(target);
+
 
 	if ((position.Distance(targetPos)) < 2.0f)
 	{
@@ -83,6 +86,9 @@ void Enemy::update(float _dt)
 			path.clear(); pathIndex = 0;
 		}
 	}
+
+	setVelocity((targetPos - position).Normalized());
+
 	
 	m_Animation->Update(_dt);
 }

@@ -1,6 +1,7 @@
 #include "DungeonGenerator.h"
 #include <algorithm>
 #include <unordered_set>
+#include <iostream>
 
 static constexpr int MAP_SIZE   = 110;
 static constexpr int MAP_MARGIN = 11;
@@ -158,7 +159,7 @@ Vector2D DungeonGenerator::generate(
 			}
 		}
 	}
-
+	std::cout << mapDown.size();
 	return spawnPos;
 }
 
@@ -333,3 +334,5 @@ void DungeonGenerator::countAdj(int x, int y, std::vector<std::pair<int, int>>& 
 		stack.push_back({ cx, cy + 1 });
 	}
 }
+
+

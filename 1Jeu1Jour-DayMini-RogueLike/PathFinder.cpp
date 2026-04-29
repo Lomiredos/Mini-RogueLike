@@ -1,6 +1,8 @@
 #include "PathFinder.h"
 #include <queue>
 
+#include <iostream>
+
 PathFinder* PathFinder::instance = nullptr;
 
 PathFinder* PathFinder::getInstance()
@@ -26,9 +28,13 @@ int direction[8][2] =
 
 std::vector<MapCell> PathFinder::FindPath(const Grid& grid, MapCell start, MapCell goal)
 {
-	bool visited[grid.Height][grid.Width] = { false };
 
-	MapCell parent[grid.Height][grid.Width];
+	std::vector<std::vector<bool>> visited(grid.Height,
+		std::vector<bool>(grid.Width, false)
+	);
+
+	std::vector<std::vector<MapCell>> parent(grid.Height,
+		std::vector<MapCell>(grid.Width, { -1, -1 }));
 
 	std::queue<MapCell> frontier;
 
@@ -42,9 +48,13 @@ std::vector<MapCell> PathFinder::FindPath(const Grid& grid, MapCell start, MapCe
 
 		if (current.x == goal.x && current.y == goal.y)
 		{
+			//std::cout << "GOAL FOUND\n";
+
 			std::vector<MapCell> path;
 
 			MapCell step = current;
+
+			//std::cout << "Current :" << current.x << "," << current.y << "\n";
 
 			while (!(step.x == start.x && step.y == start.y))
 			{
@@ -60,13 +70,24 @@ std::vector<MapCell> PathFinder::FindPath(const Grid& grid, MapCell start, MapCe
 		{
 			int nx = current.x + d[0];
 			int ny = current.y + d[1];
+			//std::cout << "Testing: " << nx << "," << ny << "\n";
 
+			if (nx < 0 || ny < 0 || nx >= grid.Width || ny >= grid.Height)
+			{
+				//std::cout << "OUT OF BOUNDS\n";
+				continue;
+			}
+
+			/*std::cout << "Walkable = "
+				<< grid.IsWalkable(nx, ny)
+				<< "\n";
+				*/
 			if (!grid.IsWalkable(nx, ny))
 				continue;
 
 			if (visited[ny][nx])
 				continue;
-		
+
 			visited[ny][nx] = true;
 			parent[ny][nx] = current;
 			frontier.push({ nx,ny });

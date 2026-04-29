@@ -29,4 +29,5 @@ private:
 
 	int  countWalkableSize();
 	void countAdj(int x, int y, std::vector<std::pair<int, int>>& visited);
+
 };

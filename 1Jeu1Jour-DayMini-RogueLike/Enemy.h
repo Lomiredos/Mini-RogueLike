@@ -11,7 +11,7 @@ class Enemy : public Entity
 
 	std::vector<MapCell> path;
 	int pathIndex;
-	Grid mapGrid;
+	Grid* mapGrid;
 
 public:
 	Enemy(SDL_FRect _rect, float _speed);
