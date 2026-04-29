@@ -1,4 +1,14 @@
 {
+    "animations": {
+        "Base": {
+            "frame_time": 0.11999999731779099,
+            "frames": [
+                722
+            ],
+            "loop": true
+        }
+    },
+    
     "frame_size": {
         "height": 16,
         "width": 16

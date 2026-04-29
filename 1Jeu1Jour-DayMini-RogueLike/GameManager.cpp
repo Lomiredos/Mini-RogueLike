@@ -9,6 +9,9 @@
 #include "Weapon.h"
 #include "InputManager.h"
 #include "Item.h"
+#include "Edible.h"
+#include "Projectile.h"
+
 std::mt19937 GameManager::m_mt;
 
 bool GameManager::addItemToInventory(Item* item)
@@ -137,6 +140,11 @@ void GameManager::update(float dt)
 	if (m_inventory[m_inventoryIndex])
 		m_inventory[m_inventoryIndex]->update(dt);
 
+	// nettoyage des edibles consommés
+	if (m_inventory[m_inventoryIndex] && m_inventory[m_inventoryIndex]->marqForDelete) {
+		delete m_inventory[m_inventoryIndex];
+		m_inventory[m_inventoryIndex] = nullptr;
+	}
 
 	CollisionLogic();
 }
@@ -175,7 +183,7 @@ void GameManager::render()
 	for (Entity* e : m_entities)
 		e->render(m_renderer, m_cam);
 
-	if (m_inventory[m_inventoryIndex])
+	if (m_inventory[m_inventoryIndex] && m_inventory[m_inventoryIndex]->isWeapon())
 		m_inventory[m_inventoryIndex]->render(m_renderer, m_cam);
 
 	if (m_drawDebug)
@@ -350,6 +358,10 @@ void GameManager::launchGame()
 	addItemToInventory(new Bow());
 	addItemToInventory(new RedStaff());
 	addItemToInventory(new Sword());
+	addItemToInventory(new SmallHealPotion());
+	addItemToInventory(new BigHealPotion());
+	addItemToInventory(new SmallManaPotion());
+	addItemToInventory(new BigManaPotion());
 
 	
 }

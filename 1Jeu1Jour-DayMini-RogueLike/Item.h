@@ -27,4 +27,3 @@ public:
 	bool isItem() const override { return true; }
 
 };
-
