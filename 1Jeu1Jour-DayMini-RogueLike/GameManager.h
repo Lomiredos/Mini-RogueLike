@@ -25,7 +25,7 @@ struct Clock
 };
 
 class Entity;
-class Enemy;
+class BaseEnemy;
 class Player;
 
 enum class GameState { START, MENU, PLAYING, WIN, PAUSE };
@@ -53,7 +53,7 @@ class GameManager
 	std::vector<Entity*>           m_entities;
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
-	std::vector<Enemy*>            m_dungeonEnemy;
+	std::vector<BaseEnemy*>            m_dungeonEnemy;
 	
 
 	Vector2D m_windowSize;
@@ -88,6 +88,17 @@ public:
 
 	Player* getPlayer() const { return m_player; }
 	SDL_Renderer* getRenderer() const { return m_renderer; }
+
+	
+	int getRandomNumber(int _min, int _max) {
+		std::uniform_int_distribution<int> dist(_min, _max);
+		return dist(m_mt);
+	}
+	float getRandomNumber(float _min, float _max) {
+		std::uniform_real_distribution<float> dist(_min, _max);
+		return dist(m_mt);
+	}
+
 
 private:
 

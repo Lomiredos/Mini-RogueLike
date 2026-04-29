@@ -1,0 +1,21 @@
+#pragma once
+#include "Entity.h"
+#include "StateMachine.h"
+
+class BaseEnemy : public Entity
+{
+	bool m_isDead = false;
+	StateMachine<BaseEnemy> m_stateMachine;
+
+public:
+	BaseEnemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed), m_stateMachine(this, 3) {}
+
+
+	void render(SDL_Renderer* _renderer, Camera _cam) override;
+	void update(float _dt) override;
+
+	void die();
+	bool isDead() const { return m_isDead; }
+
+};
+

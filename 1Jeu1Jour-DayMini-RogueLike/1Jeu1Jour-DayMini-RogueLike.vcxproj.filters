@@ -84,7 +84,7 @@
     <ClCompile Include="Player.cpp">
       <Filter>Sources\Entity</Filter>
     </ClCompile>
-    <ClCompile Include="Enemy.cpp">
+    <ClCompile Include="BaseEnemy.cpp">
       <Filter>Sources\Entity</Filter>
     </ClCompile>
     <ClCompile Include="Vector2D.cpp">
@@ -114,9 +114,6 @@
     <ClCompile Include="EnemyCondition.cpp">
       <Filter>Sources\StateMachine\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="EnemyTransition.cpp">
-      <Filter>Sources\StateMachine\Enemy</Filter>
-    </ClCompile>
     <ClCompile Include="Animator.cpp">
       <Filter>Sources\Rendering</Filter>
     </ClCompile>
@@ -140,7 +137,7 @@
     <ClInclude Include="Player.h">
       <Filter>Headers\Entity</Filter>
     </ClInclude>
-    <ClInclude Include="Enemy.h">
+    <ClInclude Include="BaseEnemy.h">
       <Filter>Headers\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Vector2D.h">
@@ -180,9 +177,6 @@
       <Filter>Headers\StateMachine\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="EnemyCondition.h">
-      <Filter>Headers\StateMachine\Enemy</Filter>
-    </ClInclude>
-    <ClInclude Include="EnemyTransition.h">
       <Filter>Headers\StateMachine\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="Animator.h">

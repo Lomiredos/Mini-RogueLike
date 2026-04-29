@@ -1,7 +1,7 @@
 #include "GameManager.h"
 #include "Entity.h"
 #include "Player.h"
-#include "Enemy.h"
+#include "BaseEnemy.h"
 #include <SDL_image.h>
 #include <algorithm>
 #include <random>
@@ -198,6 +198,12 @@ void GameManager::launchGame()
 	m_player->GetAnimator().loadFromJson("assets/JsonAnimation/player.json");
 	m_player->GetAnimator().play("Idle");
 
+	SDL_FRect spawn = spawnRect;
+	spawn.x -= 40;
+	BaseEnemy* t = createEntity<BaseEnemy>(spawn, 200);
+	t->setTexture(m_assetsManager.getTexture("TileSet"));
+	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
+	t->GetAnimator().play("Idle");
 }
 
 bool GameManager::mouseInRect(SDL_FRect rect)

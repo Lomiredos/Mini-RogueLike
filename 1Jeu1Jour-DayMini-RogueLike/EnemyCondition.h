@@ -1,17 +1,18 @@
 #pragma once
 #include "Condition.h"
-#include "Enemy.h"
 
-class EnemieStopMovingCondition : public Condition<Enemy>
+#include "BaseEnemy.h"
+
+class EnemieStopMovingCondition : public Condition<BaseEnemy>
 {
-	bool OnTest(Enemy* owner) override {
+	bool OnTest(BaseEnemy* owner) override {
 		return owner->getVelocityX() == 0 && owner->getVelocityY() == 0;
 	}
 };
 
-class EnemieMovingCondition : public Condition<Enemy>
+class EnemieMovingCondition : public Condition<BaseEnemy>
 {
-	bool OnTest(Enemy* owner) override {
+	bool OnTest(BaseEnemy* owner) override {
 		return owner->getVelocityX() != 0 || owner->getVelocityY() != 0;
 	}
 };
