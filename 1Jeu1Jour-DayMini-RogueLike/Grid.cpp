@@ -15,5 +15,5 @@ MapCell Grid::WorldToCell(float x, float y) const
 
 Vector2D Grid::CellToWorld(MapCell c) const
 {
-	return { c.x * CellSize + CellSize / 2,c.y * CellSize + CellSize / 2 };
+	return {(float) c.x * CellSize + CellSize / 2,(float)c.y * CellSize + CellSize / 2 };
 }
