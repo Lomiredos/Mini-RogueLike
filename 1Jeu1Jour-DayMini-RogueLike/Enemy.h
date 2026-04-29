@@ -12,8 +12,8 @@ class Enemy : public Entity
 	Vector2D spawnPos;
 
 	std::vector<MapCell> path;
-	int pathIndex;
-	Grid* mapGrid;
+	int   pathIndex    = 0;
+	float m_pathTimer  = 0.f;
 
 public:
 	Enemy(SDL_FRect _rect, float _speed);

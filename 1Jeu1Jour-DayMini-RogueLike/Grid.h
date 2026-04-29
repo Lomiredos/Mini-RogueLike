@@ -13,7 +13,7 @@ class Grid
 public:
 	int Width;
 	int Height;
-	float CellSize = 16;
+	float CellSize = 32;
 
 	Grid(int width, int height);
 

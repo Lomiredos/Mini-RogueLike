@@ -10,6 +10,7 @@
 #include "Utils.h"
 #include "DungeonGenerator.h"
 #include "MapRenderer.h"
+#include "Grid.h"
 
 struct Clock
 {
@@ -47,6 +48,7 @@ class GameManager
 
 	DungeonGenerator m_dungeonGenerator;
 	MapRenderer      m_mapRenderer;
+	Grid*            m_pathGrid = nullptr;
 
 
 	Player* m_player = nullptr;
@@ -88,6 +90,7 @@ public:
 
 	Player* getPlayer() const { return m_player; }
 	SDL_Renderer* getRenderer() const { return m_renderer; }
+	const Grid* getPathGrid() const { return m_pathGrid; }
 
 private:
 

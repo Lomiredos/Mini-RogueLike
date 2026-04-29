@@ -19,8 +19,6 @@ Enemy::Enemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
 	
 	spawnPos = getPosition();
 
-	mapGrid = new Grid(110*32,110*32);
-
 	m_Animation->SetState(1);
 
 	m_texture = IMG_LoadTexture(GameManager::getInstance().getRenderer(), "assets/TileSet.png");
@@ -36,16 +34,18 @@ Enemy::~Enemy()
 
 void Enemy::calculatePath()
 {
-	Vector2D position = getPosition();
+	const Grid* grid = GameManager::getInstance().getPathGrid();
+	if (!grid) return;
+
+	Vector2D position  = getPosition();
 	Vector2D playerPos = GameManager::getInstance().getPlayer()->getPosition();
 
-	std::cout << playerPos.x << "  " << playerPos.y << std::endl;
-
 	path.clear();
-	MapCell start = mapGrid->WorldToCell(position);
-	MapCell goal = mapGrid->WorldToCell(playerPos);
+	pathIndex = 0;
+	MapCell start = grid->WorldToCell(position);
+	MapCell goal  = grid->WorldToCell(playerPos);
 
-	path = PathFinder::getInstance()->FindPath(*mapGrid, start, goal);
+	path = PathFinder::getInstance()->FindPath(*grid, start, goal);
 }
 
 void Enemy::reset(SDL_FRect _rect)
@@ -66,41 +66,39 @@ void Enemy::render(SDL_Renderer* _renderer, Camera _cam)
 
 void Enemy::update(float _dt)
 {
-	Vector2D translation = m_velocity;
+	Entity::update(_dt);
 
-	m_rect.x += translation.x * _dt * m_speed;
-	m_rect.y += translation.y * _dt * m_speed;
+	const Grid* grid = GameManager::getInstance().getPathGrid();
+	if (!grid) return;
 
-	Vector2D position = getPosition();
+	Vector2D position  = getPosition();
 	Vector2D playerPos = GameManager::getInstance().getPlayer()->getPosition();
-	
-//	if (position.Distance(playerPos) <=150.f)
+
+	// Recalcul du chemin toutes les 500ms ou si le chemin est vide
+	m_pathTimer -= _dt;
+	if (path.empty() || m_pathTimer <= 0.f)
 	{
-		if (path.empty())
-			calculatePath();
+		calculatePath();
+		m_pathTimer = 500.f;
+	}
 
-		Vector2D targetPos;
+	if (!path.empty())
+	{
+		Vector2D targetPos = grid->CellToWorld(path[pathIndex]);
+		setVelocity((targetPos - position).Normalized());
 
-		if (!path.empty())
-		{
-			MapCell target = path[pathIndex];
-			targetPos = mapGrid->CellToWorld(target);
-			targetPos.x = targetPos.x - 16; target.y = target.y - 16;
-			
-			setVelocity((targetPos - position).Normalized());
-		}
-
-		if ((position.Distance(targetPos)) < 2.0f)
+		if (position.Distance(targetPos) < 2.0f)
 		{
 			pathIndex++;
-			if (pathIndex >= path.size())
+			if (pathIndex >= (int)path.size())
 			{
-				path.clear(); pathIndex = 0;
+				path.clear();
+				pathIndex = 0;
 			}
 		}
-
-		m_Animation->Update(_dt);
 	}
+
+	m_Animation->Update(_dt);
 }
 
 void Enemy::die()

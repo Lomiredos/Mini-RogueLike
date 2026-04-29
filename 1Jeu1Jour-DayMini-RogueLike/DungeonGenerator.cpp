@@ -159,7 +159,6 @@ Vector2D DungeonGenerator::generate(
 			}
 		}
 	}
-	std::cout << mapDown.size();
 	return spawnPos;
 }
 

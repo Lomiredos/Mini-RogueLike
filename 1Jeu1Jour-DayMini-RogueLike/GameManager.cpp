@@ -76,6 +76,9 @@ void GameManager::clean()
 	if (m_font)      TTF_CloseFont(m_font);
 	TTF_Quit();
 
+	delete m_pathGrid;
+	m_pathGrid = nullptr;
+
 	m_mapRenderer.clean();
 	if (m_renderer) SDL_DestroyRenderer(m_renderer);
 	if (m_window)   SDL_DestroyWindow(m_window);
@@ -91,7 +94,7 @@ void GameManager::update(float dt)
 
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
-		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32); //on calcule X et Y differament car on veux que les entit�
+		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32); //on calcule X et Y differament car on veux que les entit�
 		int ty = (int)(NextPos.y / 32);															//puisse passer devant/deriere les mur en Y mais pas en X
 
 		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown[tx].size()) continue; 
@@ -186,6 +189,15 @@ void GameManager::launchGame()
 	m_state = GameState::PLAYING;
 
 	Vector2D spawnTile = m_dungeonGenerator.generate(m_mapDown, m_mapUp, m_mt);
+
+	// Construire la grille de pathfinding depuis la carte générée
+	delete m_pathGrid;
+	int mapW = (int)m_mapDown.size();
+	int mapH = mapW > 0 ? (int)m_mapDown[0].size() : 0;
+	m_pathGrid = new Grid(mapW * 32, mapH * 32);
+	for (int x = 0; x < mapW; x++)
+		for (int y = 0; y < mapH; y++)
+			m_pathGrid->blocked[y][x] = !isWalkable(m_mapDown[x][y].type);
 
 	SDL_FRect spawnRect = { spawnTile.x * 32, spawnTile.y * 32, 32, 56 };
 	if (m_player == nullptr)
