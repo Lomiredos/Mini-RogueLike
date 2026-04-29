@@ -2,6 +2,7 @@
 #include <SDL.h>
 #include <SDL_ttf.h>
 #include <vector>
+#include <array>
 #include <random>
 
 #include "InputManager.h"
@@ -26,8 +27,9 @@ struct Clock
 };
 
 class Entity;
-class Enemy;
+class BaseEnemy;
 class Player;
+class Item;
 
 enum class GameState { START, MENU, PLAYING, WIN, PAUSE };
 
@@ -55,8 +57,10 @@ class GameManager
 	std::vector<Entity*>           m_entities;
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
-	std::vector<Enemy*>            m_dungeonEnemy;
-	
+	std::vector<BaseEnemy*>        m_dungeonEnemy;
+	std::array<Item*, 9>           m_inventory = {};
+
+	int m_inventoryIndex = 0;
 
 	Vector2D m_windowSize;
 	Camera   m_cam;
@@ -66,7 +70,13 @@ class GameManager
 	TTF_Font* m_fontSmall = nullptr;
 
 
-	bool m_running = false;
+	bool m_running    = false;
+	bool m_drawDebug  = false;
+	int  m_dragIndex  = -1;
+
+	bool addItemToInventory(Item* item);
+
+	int getSlotAt(Vector2D mousePos);
 
 public:
 
@@ -80,6 +90,8 @@ public:
 	void run();
 	void clean();
 
+	Camera getCamera() const { return m_cam; }
+
 	template<typename T, typename... Args>
 	T* createEntity(Args&&... args) {
 		static_assert(std::is_base_of<Entity, T>::value, "T must be derived from Entity");
@@ -91,6 +103,18 @@ public:
 	Player* getPlayer() const { return m_player; }
 	SDL_Renderer* getRenderer() const { return m_renderer; }
 	const Grid* getPathGrid() const { return m_pathGrid; }
+	const std::vector<Entity*>& getEntities() const { return m_entities; }
+
+	
+	int getRandomNumber(int _min, int _max) {
+		std::uniform_int_distribution<int> dist(_min, _max);
+		return dist(m_mt);
+	}
+	float getRandomNumber(float _min, float _max) {
+		std::uniform_real_distribution<float> dist(_min, _max);
+		return dist(m_mt);
+	}
+
 
 private:
 
@@ -102,4 +126,5 @@ private:
 	void launchGame();
 	bool mouseInRect(SDL_FRect rect);
 	void CollisionLogic();
+	void DrawUi();
 };

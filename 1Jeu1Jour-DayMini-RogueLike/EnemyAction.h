@@ -1,24 +1,31 @@
 #pragma once
 #include "Action.h"
-#include "Enemy.h"
-#include "Animation.h"
+#include "BaseEnemy.h"
 
-class IdleEnemyAction : public Action<Enemy>
+class IdleEnemyBaseAction : public Action<BaseEnemy>
 {
-	Animation* idleAnimation = nullptr;
+	float m_timer = 0;
+	float m_pauseTime;
 
-	void OnStart(Enemy* pOwner) override;
-	void OnUpdate(Enemy* pOwner, float deltaTime) override;
-	void OnEnd(Enemy* pOwner) override;
+
+	// Inherited via Action
+	void OnStart(BaseEnemy* pOwner) override;
+	void OnUpdate(BaseEnemy* pOwner, float _dt) override;
+	void OnEnd(BaseEnemy* pOwner) override {};
 };
 
-class MoveEnemyAction : public Action<Enemy>
+class PatrolEnemyBaseAction : public Action<BaseEnemy>
 {
-	Animation* moveAnimation = nullptr;
-
-
-	void OnStart(Enemy* pOwner) override;
-	void OnUpdate(Enemy* pOwner, float deltaTime) override;
-	void OnEnd(Enemy* pOwner) override;
+	// Inherited via Action
+	void OnStart(BaseEnemy* pOwner) override;
+	void OnUpdate(BaseEnemy* pOwner, float _dt) override;
+	void OnEnd(BaseEnemy* pOwner) override {};
 };
 
+class RushEnemyBaseAction : public Action<BaseEnemy>
+{
+	// Inherited via Action
+	void OnStart(BaseEnemy* pOwner) override;
+	void OnUpdate(BaseEnemy* pOwner, float _dt) override;
+	void OnEnd(BaseEnemy* pOwner) override {};
+};

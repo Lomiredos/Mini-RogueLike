@@ -52,9 +52,11 @@ bool Entity::collision(SDL_FRect other)
 
 void Entity::update(float _dt) {
 
+	if (m_whiteTimer > 0.f) m_whiteTimer -= _dt;
 
 	Vector2D translation = m_velocity;
 
 	m_rect.x += translation.x * _dt * m_speed;
 	m_rect.y += translation.y * _dt * m_speed;
+
 }

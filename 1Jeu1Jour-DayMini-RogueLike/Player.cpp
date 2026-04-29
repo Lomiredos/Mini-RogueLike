@@ -1,45 +1,43 @@
 #include "Player.h"
+#include <cmath>
 #include "InputManager.h"
 #include "SoundManager.h"
 
-#include "PlayerTransition.h"
 #include "PlayerAction.h"
 #include "PlayerCondition.h"
-#include "Enemy.h"
 
-Player::Player(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
+Player::Player(SDL_FRect _rect, float _speed, int _hp) : AliveEntity(_rect, _speed, _hp)
 {
-	m_Animation = new StateMachine<Player>(this, 3);
-
-	IdlePlayerAction* idle = m_Animation->CreateAction<IdlePlayerAction>(1);
-	auto PlayerGoRun = idle->CreateTransition(2);
-	PlayerGoRun->AddCondition<PlayerMovingCondition>(1);
-
-	MovePlayerAction* walk = m_Animation->CreateAction<MovePlayerAction>(2);
-	auto PlayerGoIdle = walk->CreateTransition(1);
-	PlayerGoIdle->AddCondition<PlayerStopMovingCondition>(1);
+	setTexture(AssetsManager::getInstance().getTexture("TileSet"));
+	GetAnimator().loadFromJson("assets/JsonAnimation/player.json");
+	GetAnimator().play("Idle");
+	GetAnimator().ApplyScale({ 32.f, 56.f });
 
 
-	m_Animation->SetState(2);
+	//juste deux state pour le player
+	IdlePlayerAction* idle = m_stateMachine.CreateAction<IdlePlayerAction>(0);
+	MovingPlayerAction* walk = m_stateMachine.CreateAction<MovingPlayerAction>(1);
+	m_stateMachine.SetState(0);
 
-	m_texture = IMG_LoadTexture(GameManager::getInstance().getRenderer(), "assets/TileSet.png");
 
-	if (m_texture == NULL) _ASSERT(false);
+	//Idle condition
+	{
+		//to Walk
+		auto transition = idle->CreateTransition(1);
+		transition->AddCondition<IsPlayerMoving>(true);
+
+	}
+
+	//Walk condition
+	{
+		//to Idle
+		auto transition = walk->CreateTransition(0);
+		transition->AddCondition<IsPlayerMoving>(false);
+
+	}
 }
 
-Player::~Player()
-{
-	delete m_Animation;
-	if (m_texture) SDL_DestroyTexture(m_texture);
-}
 
-void Player::InitAnimation(int posX, int posY, int width, int height)
-{
-	animationPosX = posX;
-	animationPosY = posY;
-	animationWidth = width;
-	animationHeigth = height; 
-}
 
 void Player::die()
 {
@@ -58,12 +56,15 @@ void Player::reset(SDL_FRect _rect)
 
 void Player::update(float _dt)
 {
+	if (m_whiteTimer > 0.f) m_whiteTimer -= _dt;
+
 	Vector2D translation = m_velocity;
 
 	m_rect.x += translation.x * _dt * m_speed;
 	m_rect.y += translation.y * _dt * m_speed;
 
-	 m_Animation->Update(_dt);
+	m_animator.update(_dt, m_texture->getTexture());
+	m_stateMachine.Update(_dt);
 }
 
 void Player::render(SDL_Renderer* _renderer, Camera _cam)
@@ -72,7 +73,17 @@ void Player::render(SDL_Renderer* _renderer, Camera _cam)
 	SDL_FRect screenRect = m_rect;
 	screenRect.x -= _cam.x;
 	screenRect.y -= _cam.y;
+	SDL_RendererFlip flip = (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+	m_animator.draw(_renderer, m_texture->getTexture(), screenRect, m_rotation, m_rotationCenter, flip);
 
-	SDL_RenderCopyF(_renderer, m_texture, &textureRect, &screenRect);
+	if (m_whiteTimer > 0.f) {
+		float intensity = sinf(3.14159f * (1.f - m_whiteTimer / m_whiteDuration));
+		Uint8 col = (Uint8)(255 * intensity);
+		SDL_SetTextureColorMod(m_texture->getTexture(), col, col, col);
+		SDL_SetTextureBlendMode(m_texture->getTexture(), SDL_BLENDMODE_ADD);
+		m_animator.draw(_renderer, m_texture->getTexture(), screenRect, m_rotation, m_rotationCenter, flip);
+		SDL_SetTextureBlendMode(m_texture->getTexture(), SDL_BLENDMODE_BLEND);
+		SDL_SetTextureColorMod(m_texture->getTexture(), 255, 255, 255);
+	}
 
 }

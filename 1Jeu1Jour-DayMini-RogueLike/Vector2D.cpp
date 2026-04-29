@@ -33,6 +33,11 @@ float Vector2D::Distance(const Vector2D& vec) const {
     return (*this - vec).Length(); 
 }
 
+float Vector2D::Angle() const
+{
+    return atan2(y, x) * (180.f / 3.1415);
+}
+
 Vector2D Vector2D::Normalized() const {
     float len = Length();
     if (len == 0.f) return Vector2D(0.f, 0.f);

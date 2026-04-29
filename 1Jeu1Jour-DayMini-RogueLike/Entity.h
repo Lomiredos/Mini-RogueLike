@@ -2,18 +2,27 @@
 #include <SDL.h>
 #include "Vector2D.h"
 #include "Utils.h"
+#include <memory>
+#include "Animator.h"
+#include "Texture.h"
 
 class Entity
 {
 protected:
 	SDL_FRect m_rect;
+	SDL_FPoint m_rotationCenter;
 	Vector2D m_velocity;
+	float m_rotation = 0;
 	float m_speed;
-	SDL_Texture* m_texture = nullptr;
+	float m_whiteTimer    = 0.f;
+	float m_whiteDuration = 1.f;
+	std::shared_ptr<Texture> m_texture = nullptr;
+	Animator m_animator;
 
 public:
+	bool marqForDelete = false;
 
-	Entity(SDL_FRect _rect, float _speed) : m_rect(_rect), m_speed(_speed) {};
+	Entity(SDL_FRect _rect, float _speed) : m_rect(_rect), m_speed(_speed), m_rotationCenter({ m_rect.w / 2, m_rect.h / 2 }) {};
 
 
 	//FONC A OVERRIDE
@@ -42,10 +51,17 @@ public:
 	//GET
 	SDL_FRect getRect() const { return m_rect; }
 	float getSpeed() const { return m_speed; }
+	virtual bool isItem() const { return false; }
+	virtual bool isProjectile() const { return false; }
+	virtual bool isPerforant() const { return false; }
+	virtual bool isAlive() const { return false; }
+	virtual bool isWeapon() const { return false; }
 
 	//GENERAL
 	void correctPos(Vector2D _bounds);
 	bool collision(SDL_FRect other);
+	void setTexture(std::shared_ptr<Texture> _tex) { m_texture = _tex; }
+	Animator& GetAnimator() { return m_animator; }
 
 };
 

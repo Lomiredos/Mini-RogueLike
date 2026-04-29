@@ -61,6 +61,9 @@
     <Filter Include="Headers\Rendering">
       <UniqueIdentifier>{C3D4E5F6-3456-789A-CDEF-012345678902}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Headers\Items">
+      <UniqueIdentifier>{5ceca6e5-6a6d-4b13-a6f0-49ea5a2ac624}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -84,7 +87,7 @@
     <ClCompile Include="Player.cpp">
       <Filter>Sources\Entity</Filter>
     </ClCompile>
-    <ClCompile Include="Enemy.cpp">
+    <ClCompile Include="BaseEnemy.cpp">
       <Filter>Sources\Entity</Filter>
     </ClCompile>
     <ClCompile Include="Vector2D.cpp">
@@ -99,9 +102,6 @@
     <ClCompile Include="MapRenderer.cpp">
       <Filter>Sources\Maze</Filter>
     </ClCompile>
-    <ClCompile Include="Animation.cpp">
-      <Filter>Sources\Rendering</Filter>
-    </ClCompile>
     <ClCompile Include="Texture.cpp">
       <Filter>Sources\Rendering</Filter>
     </ClCompile>
@@ -111,17 +111,26 @@
     <ClCompile Include="PlayerCondition.cpp">
       <Filter>Sources\StateMachine\Player</Filter>
     </ClCompile>
-    <ClCompile Include="PlayerTransition.cpp">
-      <Filter>Sources\StateMachine\Player</Filter>
-    </ClCompile>
     <ClCompile Include="EnemyAction.cpp">
       <Filter>Sources\StateMachine\Enemy</Filter>
     </ClCompile>
     <ClCompile Include="EnemyCondition.cpp">
       <Filter>Sources\StateMachine\Enemy</Filter>
     </ClCompile>
-    <ClCompile Include="EnemyTransition.cpp">
-      <Filter>Sources\StateMachine\Enemy</Filter>
+    <ClCompile Include="Animator.cpp">
+      <Filter>Sources\Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="Item.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapon.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Projectile.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="AliveEntity.cpp">
+      <Filter>Sources</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -143,7 +152,7 @@
     <ClInclude Include="Player.h">
       <Filter>Headers\Entity</Filter>
     </ClInclude>
-    <ClInclude Include="Enemy.h">
+    <ClInclude Include="BaseEnemy.h">
       <Filter>Headers\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Vector2D.h">
@@ -157,9 +166,6 @@
     </ClInclude>
     <ClInclude Include="MapRenderer.h">
       <Filter>Headers\Maze</Filter>
-    </ClInclude>
-    <ClInclude Include="Animation.h">
-      <Filter>Headers\Rendering</Filter>
     </ClInclude>
     <ClInclude Include="Texture.h">
       <Filter>Headers\Rendering</Filter>
@@ -182,17 +188,26 @@
     <ClInclude Include="PlayerCondition.h">
       <Filter>Headers\StateMachine\Player</Filter>
     </ClInclude>
-    <ClInclude Include="PlayerTransition.h">
-      <Filter>Headers\StateMachine\Player</Filter>
-    </ClInclude>
     <ClInclude Include="EnemyAction.h">
       <Filter>Headers\StateMachine\Enemy</Filter>
     </ClInclude>
     <ClInclude Include="EnemyCondition.h">
       <Filter>Headers\StateMachine\Enemy</Filter>
     </ClInclude>
-    <ClInclude Include="EnemyTransition.h">
-      <Filter>Headers\StateMachine\Enemy</Filter>
+    <ClInclude Include="Animator.h">
+      <Filter>Headers\Rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="Item.h">
+      <Filter>Headers\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapon.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Projectile.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="AliveEntity.h">
+      <Filter>Headers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

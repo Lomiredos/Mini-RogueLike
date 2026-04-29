@@ -1,31 +1,35 @@
 #include "EnemyAction.h"
+#include "GameManager.h"
 
-void IdleEnemyAction::OnStart(Enemy* pOwner)
-{
-	if (idleAnimation == nullptr)
-		idleAnimation = new Animation(16, 428, 32, 36, 4, 150.f);
-}
 
-void IdleEnemyAction::OnUpdate(Enemy* pOwner, float deltaTime)
-{
-	pOwner->textureRect = idleAnimation->update(deltaTime);
-}
 
-void IdleEnemyAction::OnEnd(Enemy* pOwner)
+void IdleEnemyBaseAction::OnStart(BaseEnemy* pOwner)
 {
-}
-
-void MoveEnemyAction::OnStart(Enemy* pOwner)
-{
-	if (moveAnimation == nullptr)
-		moveAnimation = new Animation(144, 428, 32, 36, 4, 150.f);
+	pOwner->GetAnimator().play("Idle");
+	m_pauseTime = GameManager::getInstance().getRandomNumber(3, 10);
 
 }
 
-void MoveEnemyAction::OnUpdate(Enemy* pOwner, float deltaTime)
+void IdleEnemyBaseAction::OnUpdate(BaseEnemy* pOwner, float _dt)
+{
+	m_pauseTime += _dt;
+}
+
+void PatrolEnemyBaseAction::OnStart(BaseEnemy* pOwner)
+{
+	pOwner->GetAnimator().play("Run");
+}
+
+void PatrolEnemyBaseAction::OnUpdate(BaseEnemy* pOwner, float _dt)
 {
 }
 
-void MoveEnemyAction::OnEnd(Enemy* pOwner)
+void RushEnemyBaseAction::OnStart(BaseEnemy* pOwner)
+{
+
+	pOwner->GetAnimator().play("Run");
+}
+
+void RushEnemyBaseAction::OnUpdate(BaseEnemy* pOwner, float _dt)
 {
 }
