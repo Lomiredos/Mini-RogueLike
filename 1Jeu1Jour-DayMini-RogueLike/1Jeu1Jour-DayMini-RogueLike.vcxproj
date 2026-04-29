@@ -132,6 +132,9 @@
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="AssetsManager.cpp" />
+    <ClCompile Include="EnemyAction.cpp" />
+    <ClCompile Include="EnemyCondition.cpp" />
+    <ClCompile Include="EnemyTransition.cpp" />
     <ClCompile Include="Enemy.cpp" />
     <ClCompile Include="DungeonGenerator.cpp" />
     <ClCompile Include="Entity.cpp" />
@@ -153,6 +156,9 @@
     <ClInclude Include="Animation.h" />
     <ClInclude Include="AssetsManager.h" />
     <ClInclude Include="Condition.h" />
+    <ClInclude Include="EnemyAction.h" />
+    <ClInclude Include="EnemyCondition.h" />
+    <ClInclude Include="EnemyTransition.h" />
     <ClInclude Include="Enemy.h" />
     <ClInclude Include="DungeonGenerator.h" />
     <ClInclude Include="Entity.h" />

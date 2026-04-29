@@ -4,18 +4,21 @@
 #include "StateMachine.h"
 #include "SDL_image.h"
 
-//#include <map>
-
 class Player : public Entity
 {
 	bool m_isDead = false;
-//	std::map<const char*, Animation*>;
 	StateMachine<Player>* m_Animation;
 	SDL_Rect textureRect = {0, 0, 0, 0};
+	int animationPosX;
+	int animationPosY;
+	int animationWidth;
+	int animationHeigth; 
 
 public:
 	Player(SDL_FRect _rect, float _speed);
 	~Player();
+
+	void InitAnimation(int posX, int posY, int width, int height);
 
 	void render(SDL_Renderer* _renderer, Camera _cam) override;
 	void reset(SDL_FRect _rect);

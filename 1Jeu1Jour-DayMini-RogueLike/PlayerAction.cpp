@@ -3,7 +3,7 @@
 void IdlePlayerAction::OnStart(Player* pOwner)
 {
 	if (idleAnimation == nullptr)
-		idleAnimation = new Animation(128, 164, 16, 28, 3, 150.f);
+		idleAnimation = new Animation(128, 132, 16, 28, 4, 150.f);
 
 }
 
@@ -19,7 +19,7 @@ void IdlePlayerAction::OnEnd(Player* pOwner)
 void MovePlayerAction::OnStart(Player* pOwner)
 {
 	if (moveAnimation == nullptr)
-		moveAnimation = new Animation(192, 164, 16, 28, 3, 150.f);
+		moveAnimation = new Animation(192, 132, 16, 28, 4, 150.f);
 }
 
 void MovePlayerAction::OnUpdate(Player* pOwner, float deltaTime)

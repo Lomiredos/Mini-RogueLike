@@ -54,10 +54,30 @@
     </Filter>
     <Filter Include="Fichiers sources\visu">
       <UniqueIdentifier>{e83124ae-080e-425e-ba8a-228051bdc828}</UniqueIdentifier>
+    <Filter Include="Fichiers sources\StateMachine\Enemie">
+      <UniqueIdentifier>{09b3b3c5-924b-4e5c-a8c9-6310b059e3eb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Fichiers d%27en-tête\StateMachine\Enemie">
+      <UniqueIdentifier>{f4a8a27a-d906-4b3b-80aa-080533445fbc}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundManager.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Vector2D.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Player.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Utils.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
     <ClCompile Include="PlayerAction.cpp">
@@ -108,8 +128,44 @@
     <ClCompile Include="Texture.cpp">
       <Filter>Fichiers sources\visu</Filter>
     </ClCompile>
+    <ClCompile Include="DungeonGenerator.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="MapRenderer.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyAction.cpp">
+      <Filter>Fichiers sources\StateMachine\Enemie</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyCondition.cpp">
+      <Filter>Fichiers sources\StateMachine\Enemie</Filter>
+    </ClCompile>
+    <ClCompile Include="EnemyTransition.cpp">
+      <Filter>Fichiers sources\StateMachine\Enemie</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Entity.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="GameManager.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="InputManager.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundManager.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="Utils.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="Vector2D.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
     <ClInclude Include="StateMachine.h">
       <Filter>Fichiers d%27en-tête\StateMachine</Filter>
     </ClInclude>
@@ -169,6 +225,21 @@
     </ClInclude>
     <ClInclude Include="Texture.h">
       <Filter>Fichiers d%27en-tête\Visu</Filter>
+    </ClInclude>
+    <ClInclude Include="DungeonGenerator.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="MapRenderer.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyAction.h">
+      <Filter>Fichiers d%27en-tête\StateMachine\Enemie</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyCondition.h">
+      <Filter>Fichiers d%27en-tête\StateMachine\Enemie</Filter>
+    </ClInclude>
+    <ClInclude Include="EnemyTransition.h">
+      <Filter>Fichiers d%27en-tête\StateMachine\Enemie</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

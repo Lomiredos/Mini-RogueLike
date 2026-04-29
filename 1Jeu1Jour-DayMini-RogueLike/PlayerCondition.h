@@ -6,14 +6,19 @@
 
 class PlayerStopMovingCondition : public Condition<Player>
 {
-	bool OnTest(Player* owner) override { return owner->getVelocityX() == 0 && owner->getVelocityY() == 0; }
+	bool OnTest(Player* owner) override { 
+		return owner->getVelocityX() == 0 && owner->getVelocityY() == 0; 
+	}
 };
 
 class PlayerMovingCondition : public Condition<Player>
 {
 	bool OnTest(Player* owner) override {
-		 return owner->getVelocityX() != 0 || owner->getVelocityY() != 0;
+		return	 owner->getVelocityX() != 0 || owner->getVelocityY() != 0;
 	}
 };
 
-
+class PlayerGetHit : public Condition<Player>
+{
+	bool OnTest(Player* owner) override {}
+};

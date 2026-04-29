@@ -1,6 +1,7 @@
 #include "GameManager.h"
 #include "Entity.h"
 #include "Player.h"
+#include "Enemy.h"
 #include <SDL_image.h>
 #include <algorithm>
 #include <random>
@@ -217,6 +218,8 @@ void GameManager::launchGame()
 		m_player = createEntity<Player>(spawnRect, 0.3f);
 	else
 		m_player->setPosition({ spawnRect.x, spawnRect.y }, 0, 0);
+	Enemy* test = createEntity<Enemy>(spawnRect, 0.3f);
+	m_dungeonEnemy.push_back(test);
 }
 
 bool GameManager::mouseInRect(SDL_FRect rect)

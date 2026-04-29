@@ -5,6 +5,7 @@
 #include "PlayerTransition.h"
 #include "PlayerAction.h"
 #include "PlayerCondition.h"
+#include "Enemy.h"
 
 Player::Player(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
 {
@@ -32,6 +33,14 @@ Player::~Player()
 	if (m_texture) SDL_DestroyTexture(m_texture);
 }
 
+void Player::InitAnimation(int posX, int posY, int width, int height)
+{
+	animationPosX = posX;
+	animationPosY = posY;
+	animationWidth = width;
+	animationHeigth = height; 
+}
+
 void Player::die()
 {
 	m_isDead = true;
@@ -45,6 +54,8 @@ void Player::reset(SDL_FRect _rect)
 	m_velocity = { 0, 0 };
 	m_isDead = false;
 }
+
+
 
 void Player::update(float _dt)
 {
