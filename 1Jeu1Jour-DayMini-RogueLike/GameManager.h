@@ -46,7 +46,9 @@ class GameManager
 	std::vector<Entity*>           m_entities;
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
+	
 	Player* m_player = nullptr;
+	std::vector<Enemy*> m_dungeonEnemy;
 
 	Vector2D m_windowSize;
 	Camera   m_cam;

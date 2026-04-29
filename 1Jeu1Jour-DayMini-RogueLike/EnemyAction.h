@@ -5,15 +5,18 @@
 
 class IdleEnemyAction : public Action<Enemy>
 {
-	Animation* m_Animation = nullptr;
+	Animation* idleAnimation = nullptr;
 
 	void OnStart(Enemy* pOwner) override;
 	void OnUpdate(Enemy* pOwner, float deltaTime) override;
 	void OnEnd(Enemy* pOwner) override;
 };
 
-class RunEnemyAction : public Action<Enemy>
+class MoveEnemyAction : public Action<Enemy>
 {
+	Animation* moveAnimation = nullptr;
+
+
 	void OnStart(Enemy* pOwner) override;
 	void OnUpdate(Enemy* pOwner, float deltaTime) override;
 	void OnEnd(Enemy* pOwner) override;
