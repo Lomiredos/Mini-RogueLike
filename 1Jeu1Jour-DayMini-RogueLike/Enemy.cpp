@@ -17,6 +17,8 @@ Enemy::Enemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
 	auto EnemyGoRun = walk->CreateTransition(1);
 	EnemyGoRun->AddCondition<EnemieMovingCondition>(1);
 	
+	spawnPos = getPosition();
+
 	mapGrid = new Grid(110*32,110*32);
 
 	m_Animation->SetState(1);
@@ -70,27 +72,34 @@ void Enemy::update(float _dt)
 	m_rect.y += translation.y * _dt * m_speed;
 
 	Vector2D position = getPosition();
-
-	if(path.empty())
-		calculatePath();
-
-	MapCell target = path[pathIndex];
-	Vector2D targetPos = mapGrid->CellToWorld(target);
-
-
-	if ((position.Distance(targetPos)) < 2.0f)
-	{
-		pathIndex++;
-		if (pathIndex >= path.size())
-		{
-			path.clear(); pathIndex = 0;
-		}
-	}
-
-	setVelocity((targetPos - position).Normalized());
-
+	Vector2D playerPos = GameManager::getInstance().getPlayer()->getPosition();
 	
-	m_Animation->Update(_dt);
+	if (position.Distance(playerPos) <=150.f)
+	{
+		if (path.empty())
+			calculatePath();
+
+		Vector2D targetPos;
+
+		if (!path.empty())
+		{
+			MapCell target = path[pathIndex];
+			targetPos = mapGrid->CellToWorld(target);
+			
+			setVelocity((targetPos - position).Normalized());
+		}
+
+		if ((position.Distance(targetPos)) < 2.0f)
+		{
+			pathIndex++;
+			if (pathIndex >= path.size())
+			{
+				path.clear(); pathIndex = 0;
+			}
+		}
+
+		m_Animation->Update(_dt);
+	}
 }
 
 void Enemy::die()

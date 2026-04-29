@@ -40,7 +40,6 @@ void Entity::correctPos(Vector2D _bounds)
 		|| m_rect.x > _bounds.x
 		|| m_rect.y + m_rect.h < 0
 		|| m_rect.y > _bounds.y) setPosition({ 0, 0 });
-
 }
 
 bool Entity::collision(SDL_FRect other)

@@ -56,7 +56,6 @@ void Player::reset(SDL_FRect _rect)
 }
 
 
-
 void Player::update(float _dt)
 {
 	Vector2D translation = m_velocity;

@@ -9,6 +9,8 @@ class Enemy : public Entity
 	StateMachine<Enemy>* m_Animation;
 	SDL_Rect textureRect = { 0, 0, 0, 0 };
 
+	Vector2D spawnPos;
+
 	std::vector<MapCell> path;
 	int pathIndex;
 	Grid* mapGrid;
@@ -18,6 +20,8 @@ public:
 	~Enemy();
 
 	void calculatePath();
+	//void followPlayer(Vector2D position);
+	//void goTobase(Vector2D position);
 
 	void render(SDL_Renderer* _renderer, Camera _cam) override;
 	void reset(SDL_FRect _rect);
