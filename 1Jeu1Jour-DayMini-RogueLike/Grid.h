@@ -12,7 +12,7 @@ class Grid
 public:
 	static const int Width = 32;
 	static const int Height = 32;
-	int CellSize = 16;
+	float CellSize = 16;
 
 	bool blocked[Height][Width];
 
