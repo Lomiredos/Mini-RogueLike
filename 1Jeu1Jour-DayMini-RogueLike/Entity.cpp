@@ -58,4 +58,5 @@ void Entity::update(float _dt) {
 
 	m_rect.x += translation.x * _dt * m_speed;
 	m_rect.y += translation.y * _dt * m_speed;
+
 }

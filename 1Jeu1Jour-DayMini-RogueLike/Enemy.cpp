@@ -7,28 +7,13 @@
 
 Enemy::Enemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
 {
-	m_Animation = new StateMachine<Enemy>(this, 3);
 
-	IdleEnemyAction* idle = m_Animation->CreateAction<IdleEnemyAction>(1);
-	auto EnemyGoIdle = idle->CreateTransition(1);
-	EnemyGoIdle->AddCondition<EnemieStopMovingCondition>(1);
-
-	MoveEnemyAction* walk = m_Animation->CreateAction<MoveEnemyAction>(2);
-	auto EnemyGoRun = walk->CreateTransition(1);
-	EnemyGoRun->AddCondition<EnemieMovingCondition>(1);
-
-
-	m_Animation->SetState(1);
-
-	m_texture = IMG_LoadTexture(GameManager::getInstance().getRenderer(), "assets/TileSet.png");
-
-	if (m_texture == NULL) _ASSERT(false);
 }
 
 Enemy::~Enemy()
 {
 	delete m_Animation;
-	if (m_texture) SDL_DestroyTexture(m_texture);
+	//if (m_texture) SDL_DestroyTexture(m_texture);
 }
 
 void Enemy::reset(SDL_FRect _rect)
@@ -45,7 +30,7 @@ void Enemy::render(SDL_Renderer* _renderer, Camera _cam)
 	screenRect.x -= _cam.x;
 	screenRect.y -= _cam.y;
 
-	SDL_RenderCopyF(_renderer, m_texture, &textureRect, &screenRect);
+	//SDL_RenderCopyF(_renderer, m_texture, &textureRect, &screenRect);
 }
 
 void Enemy::update(float _dt)

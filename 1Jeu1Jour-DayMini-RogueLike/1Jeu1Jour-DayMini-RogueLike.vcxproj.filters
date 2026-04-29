@@ -99,9 +99,6 @@
     <ClCompile Include="MapRenderer.cpp">
       <Filter>Sources\Maze</Filter>
     </ClCompile>
-    <ClCompile Include="Animation.cpp">
-      <Filter>Sources\Rendering</Filter>
-    </ClCompile>
     <ClCompile Include="Texture.cpp">
       <Filter>Sources\Rendering</Filter>
     </ClCompile>
@@ -109,9 +106,6 @@
       <Filter>Sources\StateMachine\Player</Filter>
     </ClCompile>
     <ClCompile Include="PlayerCondition.cpp">
-      <Filter>Sources\StateMachine\Player</Filter>
-    </ClCompile>
-    <ClCompile Include="PlayerTransition.cpp">
       <Filter>Sources\StateMachine\Player</Filter>
     </ClCompile>
     <ClCompile Include="EnemyAction.cpp">
@@ -122,6 +116,9 @@
     </ClCompile>
     <ClCompile Include="EnemyTransition.cpp">
       <Filter>Sources\StateMachine\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Animator.cpp">
+      <Filter>Sources\Rendering</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -158,9 +155,6 @@
     <ClInclude Include="MapRenderer.h">
       <Filter>Headers\Maze</Filter>
     </ClInclude>
-    <ClInclude Include="Animation.h">
-      <Filter>Headers\Rendering</Filter>
-    </ClInclude>
     <ClInclude Include="Texture.h">
       <Filter>Headers\Rendering</Filter>
     </ClInclude>
@@ -182,9 +176,6 @@
     <ClInclude Include="PlayerCondition.h">
       <Filter>Headers\StateMachine\Player</Filter>
     </ClInclude>
-    <ClInclude Include="PlayerTransition.h">
-      <Filter>Headers\StateMachine\Player</Filter>
-    </ClInclude>
     <ClInclude Include="EnemyAction.h">
       <Filter>Headers\StateMachine\Enemy</Filter>
     </ClInclude>
@@ -193,6 +184,9 @@
     </ClInclude>
     <ClInclude Include="EnemyTransition.h">
       <Filter>Headers\StateMachine\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Animator.h">
+      <Filter>Headers\Rendering</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

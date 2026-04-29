@@ -2,44 +2,35 @@
 #include "InputManager.h"
 #include "SoundManager.h"
 
-#include "PlayerTransition.h"
 #include "PlayerAction.h"
 #include "PlayerCondition.h"
-#include "Enemy.h"
 
 Player::Player(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
 {
-	m_Animation = new StateMachine<Player>(this, 3);
-
-	IdlePlayerAction* idle = m_Animation->CreateAction<IdlePlayerAction>(1);
-	auto PlayerGoRun = idle->CreateTransition(2);
-	PlayerGoRun->AddCondition<PlayerMovingCondition>(1);
-
-	MovePlayerAction* walk = m_Animation->CreateAction<MovePlayerAction>(2);
-	auto PlayerGoIdle = walk->CreateTransition(1);
-	PlayerGoIdle->AddCondition<PlayerStopMovingCondition>(1);
+	//juste deux state pour le player
+	IdlePlayerAction* idle = m_stateMachine.CreateAction<IdlePlayerAction>(0);
+	MovingPlayerAction* walk = m_stateMachine.CreateAction<MovingPlayerAction>(1);
+	m_stateMachine.SetState(0);
 
 
-	m_Animation->SetState(2);
+	//Idle condition
+	{
+		//to Walk
+		auto transition = idle->CreateTransition(1);
+		transition->AddCondition<IsPlayerMoving>(true);
 
-	m_texture = IMG_LoadTexture(GameManager::getInstance().getRenderer(), "assets/TileSet.png");
+	}
 
-	if (m_texture == NULL) _ASSERT(false);
+	//Walk condition
+	{
+		//to Idle
+		auto transition = walk->CreateTransition(0);
+		transition->AddCondition<IsPlayerMoving>(false);
+
+	}
 }
 
-Player::~Player()
-{
-	delete m_Animation;
-	if (m_texture) SDL_DestroyTexture(m_texture);
-}
 
-void Player::InitAnimation(int posX, int posY, int width, int height)
-{
-	animationPosX = posX;
-	animationPosY = posY;
-	animationWidth = width;
-	animationHeigth = height; 
-}
 
 void Player::die()
 {
@@ -64,7 +55,8 @@ void Player::update(float _dt)
 	m_rect.x += translation.x * _dt * m_speed;
 	m_rect.y += translation.y * _dt * m_speed;
 
-	 m_Animation->Update(_dt);
+	m_animator.update(_dt, m_texture->getTexture());
+	m_stateMachine.Update(_dt);
 }
 
 void Player::render(SDL_Renderer* _renderer, Camera _cam)
@@ -73,7 +65,6 @@ void Player::render(SDL_Renderer* _renderer, Camera _cam)
 	SDL_FRect screenRect = m_rect;
 	screenRect.x -= _cam.x;
 	screenRect.y -= _cam.y;
-
-	SDL_RenderCopyF(_renderer, m_texture, &textureRect, &screenRect);
+	m_animator.draw(_renderer, m_texture->getTexture(), screenRect, (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE));
 
 }

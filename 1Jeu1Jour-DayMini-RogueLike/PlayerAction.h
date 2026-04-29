@@ -4,21 +4,16 @@
 
 class IdlePlayerAction : public Action<Player>
 {
-	Animation* idleAnimation = nullptr;
-
-	~IdlePlayerAction() { delete idleAnimation; }
+	// Inherited via Action
 	void OnStart(Player* pOwner) override;
-	void OnUpdate(Player* pOwner, float deltaTime) override;
-	void OnEnd(Player* pOwner) override;
+	void OnUpdate(Player* pOwner, float _dt) override;
+	void OnEnd(Player* pOwner) override {};
 };
 
-class MovePlayerAction : public Action<Player>
+class MovingPlayerAction : public Action<Player>
 {
-	Animation* moveAnimation = nullptr;
-
-	~MovePlayerAction() { delete moveAnimation; }
+	// Inherited via Action
 	void OnStart(Player* pOwner) override;
-	void OnUpdate(Player* pOwner, float deltaTime) override;
-	void OnEnd(Player* pOwner) override;
-
+	void OnUpdate(Player* pOwner, float _dt) override;
+	void OnEnd(Player* pOwner) override {};
 };

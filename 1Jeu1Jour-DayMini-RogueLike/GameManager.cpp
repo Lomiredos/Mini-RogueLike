@@ -58,7 +58,7 @@ void GameManager::run()
 
 	while (m_running) {
 		handleInput();
-		update(m_clock.delta);
+		update(m_clock.delta / 1000.f);
 		render();
 
 		m_clock.tick();
@@ -189,11 +189,15 @@ void GameManager::launchGame()
 
 	SDL_FRect spawnRect = { spawnTile.x * 32, spawnTile.y * 32, 32, 56 };
 	if (m_player == nullptr)
-		m_player = createEntity<Player>(spawnRect, 0.3f);
+		m_player = createEntity<Player>(spawnRect, 300);
 	else
 		m_player->setPosition({ spawnRect.x, spawnRect.y }, 0, 0);
-	Enemy* test = createEntity<Enemy>(spawnRect, 0.3f);
-	m_dungeonEnemy.push_back(test);
+
+
+	m_player->setTexture(m_assetsManager.getTexture(m_renderer, "TileSet", "assets/TileSet.png"));
+	m_player->GetAnimator().loadFromJson("assets/JsonAnimation/player.json");
+	m_player->GetAnimator().play("Idle");
+
 }
 
 bool GameManager::mouseInRect(SDL_FRect rect)

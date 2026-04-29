@@ -4,21 +4,9 @@
 
 #include "GameManager.h"
 
-class PlayerStopMovingCondition : public Condition<Player>
-{
-	bool OnTest(Player* owner) override { 
-		return owner->getVelocityX() == 0 && owner->getVelocityY() == 0; 
-	}
-};
 
-class PlayerMovingCondition : public Condition<Player>
-{
+class IsPlayerMoving : public Condition<Player> {
 	bool OnTest(Player* owner) override {
-		return	 owner->getVelocityX() != 0 || owner->getVelocityY() != 0;
+		return abs(owner->getVelocityX()) > 0 || abs(owner->getVelocityY()) > 0;
 	}
-};
-
-class PlayerGetHit : public Condition<Player>
-{
-	bool OnTest(Player* owner) override {}
 };

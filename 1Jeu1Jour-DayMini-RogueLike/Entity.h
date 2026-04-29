@@ -2,6 +2,9 @@
 #include <SDL.h>
 #include "Vector2D.h"
 #include "Utils.h"
+#include <memory>
+#include "Animator.h"
+#include "Texture.h"
 
 class Entity
 {
@@ -9,7 +12,8 @@ protected:
 	SDL_FRect m_rect;
 	Vector2D m_velocity;
 	float m_speed;
-	SDL_Texture* m_texture = nullptr;
+	std::shared_ptr<Texture> m_texture = nullptr;
+	Animator m_animator;
 
 public:
 
@@ -46,6 +50,8 @@ public:
 	//GENERAL
 	void correctPos(Vector2D _bounds);
 	bool collision(SDL_FRect other);
+	void setTexture(std::shared_ptr<Texture> _tex) { m_texture = _tex; }
+	Animator& GetAnimator() { return m_animator; }
 
 };
 
