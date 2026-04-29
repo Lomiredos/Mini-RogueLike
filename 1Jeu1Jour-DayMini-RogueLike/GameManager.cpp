@@ -201,11 +201,9 @@ void GameManager::launchGame()
 		m_player = createEntity<Player>(spawnRect, 300);
 	else
 		m_player->setPosition({ spawnRect.x, spawnRect.y }, 0, 0);
+	m_player->init(m_renderer);
 
 
-	m_player->setTexture(m_assetsManager.getTexture(m_renderer, "TileSet", "assets/TileSet.png"));
-	m_player->GetAnimator().loadFromJson("assets/JsonAnimation/player.json");
-	m_player->GetAnimator().play("Idle");
 
 	SDL_FRect spawn = spawnRect;
 	spawn.x -= 40;
