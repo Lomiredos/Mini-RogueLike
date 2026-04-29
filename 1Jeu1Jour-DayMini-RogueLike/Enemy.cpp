@@ -3,7 +3,7 @@
 #include "EnemyCondition.h"
 #include "EnemyTransition.h"
 #include "GameManager.h"
-
+#include "Player.h"
 
 Enemy::Enemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
 {
@@ -31,6 +31,18 @@ Enemy::~Enemy()
 	if (m_texture) SDL_DestroyTexture(m_texture);
 }
 
+void Enemy::calculatePath()
+{
+	Vector2D position = getPosition();
+	Vector2D playerPos = GameManager::getInstance().getPlayer()->getPosition();
+
+	path.clear();
+	MapCell start = mapGrid.WorldToCell(position.x, position.y);
+	MapCell goal = mapGrid.WorldToCell(playerPos.x, playerPos.y);
+
+	path = PathFinder::getInstance()->FindPath(mapGrid, start, goal);
+}
+
 void Enemy::reset(SDL_FRect _rect)
 {
 	m_rect = _rect;
@@ -49,12 +61,29 @@ void Enemy::render(SDL_Renderer* _renderer, Camera _cam)
 }
 
 void Enemy::update(float _dt)
-{	
+{
 	Vector2D translation = m_velocity;
-	
+
 	m_rect.x += translation.x * _dt * m_speed;
 	m_rect.y += translation.y * _dt * m_speed;
 
+	Vector2D position = getPosition();
+
+	if(path.empty())
+		calculatePath();
+
+	MapCell target = path[pathIndex];
+	Vector2D targetPos = mapGrid.CellToWorld(target);
+
+	if ((position.Distance(targetPos)) < 2.0f)
+	{
+		pathIndex++;
+		if (pathIndex >= path.size())
+		{
+			path.clear(); pathIndex = 0;
+		}
+	}
+	
 	m_Animation->Update(_dt);
 }
 

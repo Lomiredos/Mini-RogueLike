@@ -98,4 +98,5 @@ private:
 	void renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered = false);
 	void launchGame();
 	bool mouseInRect(SDL_FRect rect);
+	void CollisionLogic();
 };

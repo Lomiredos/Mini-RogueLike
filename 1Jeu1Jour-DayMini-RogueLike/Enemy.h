@@ -1,6 +1,7 @@
 #pragma once
 #include "Entity.h"
 #include "StateMachine.h"
+#include "PathFinder.h"
 
 class Enemy : public Entity
 {
@@ -8,9 +9,15 @@ class Enemy : public Entity
 	StateMachine<Enemy>* m_Animation;
 	SDL_Rect textureRect = { 0, 0, 0, 0 };
 
+	std::vector<MapCell> path;
+	int pathIndex;
+	Grid mapGrid;
+
 public:
 	Enemy(SDL_FRect _rect, float _speed);
 	~Enemy();
+
+	void calculatePath();
 
 	void render(SDL_Renderer* _renderer, Camera _cam) override;
 	void reset(SDL_FRect _rect);
