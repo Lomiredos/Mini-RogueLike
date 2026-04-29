@@ -74,7 +74,7 @@ void Enemy::update(float _dt)
 	Vector2D position = getPosition();
 	Vector2D playerPos = GameManager::getInstance().getPlayer()->getPosition();
 	
-	if (position.Distance(playerPos) <=150.f)
+//	if (position.Distance(playerPos) <=150.f)
 	{
 		if (path.empty())
 			calculatePath();
@@ -85,6 +85,7 @@ void Enemy::update(float _dt)
 		{
 			MapCell target = path[pathIndex];
 			targetPos = mapGrid->CellToWorld(target);
+			targetPos.x = targetPos.x - 16; target.y = target.y - 16;
 			
 			setVelocity((targetPos - position).Normalized());
 		}
