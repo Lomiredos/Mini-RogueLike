@@ -1,13 +1,18 @@
 #pragma once
 #include "Item.h"
 #include "Projectile.h"
+#include "AliveEntity.h"
+#include <unordered_map>
 
 class Weapon : public Item
 {
 protected:
 	float m_offSetX = 0;
 	float m_offSetY = 0;
-	int m_angle = 90;
+	int   m_angle   = 90;
+	bool  m_isMelee = true;
+	float m_range   = 48.f;
+	std::unordered_map<AliveEntity*, float> m_hitCooldowns;
 
 
 public:
@@ -17,11 +22,15 @@ public:
 	void update(float _dt) override;
 
 	void render(SDL_Renderer* _renderer, Camera _cam) override;
+	
+	float getRange() const { return m_range; }
+
+	bool isWeapon()const override { return true; }
 
 };
 
 
-
+//##TODO set Range for All Weapon
 
 class Arrow : public ProjectilePerfo {
 public:
@@ -41,7 +50,7 @@ class Bow : public Weapon {
 private:
 	float m_count = 0;
 public:
-	Bow() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/Bow.json") { m_rotationCenter = { 0, m_rect.h / 2 }; m_offSetX = 0, m_offSetY = -0.45f; m_angle = 180; }
+	Bow() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/Bow.json") { m_rotationCenter = { 0, m_rect.h / 2 }; m_offSetX = 0, m_offSetY = -0.45f; m_angle = 180; m_isMelee = false; m_range = 0; }
 
 	void update(float _dt) override;
 };
@@ -87,7 +96,7 @@ public:
 };
 class RedStaff : public Weapon {
 public:
-	RedStaff() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/RedStaff.json") { m_offSetX = 0, m_offSetY = -0.45f; m_angle = 180; }
+	RedStaff() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/RedStaff.json") { m_offSetX = 0, m_offSetY = -0.45f; m_angle = 180; m_isMelee = false; m_range = 0; }
 
 	void update(float _dt) override;
 };

@@ -92,7 +92,12 @@ void Animator::update(float _dt, SDL_Texture* _texture)
 
 void Animator::draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _destination, float _rotation, SDL_FPoint _center, SDL_RendererFlip _flip)
 {
-	SDL_RenderCopyExF(_renderer, _texture, &m_srcRect, &_destination, _rotation, &_center , _flip);
+	if (m_hasDrawSize) {
+		float cx = _destination.x + _destination.w / 2.f;
+		float cy = _destination.y + _destination.h / 2.f;
+		_destination = { cx - m_drawSize.x / 2.f, cy - m_drawSize.y / 2.f, m_drawSize.x, m_drawSize.y };
+	}
+	SDL_RenderCopyExF(_renderer, _texture, &m_srcRect, &_destination, _rotation, &_center, _flip);
 }
 
 bool Animator::isFinished() const

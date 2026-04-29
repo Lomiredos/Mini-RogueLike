@@ -14,9 +14,10 @@ public:
 	bool isAlive() const override { return true; }
 	void damage(int _amout) {
 		m_hp -= _amout;
-		if (m_hp < 0) {
+		m_whiteDuration = 0.3f;
+		m_whiteTimer    = m_whiteDuration;
+		if (m_hp <= 0) {
 			marqForDelete = true;
-			std::cout << "dead" << std::endl;
 		}
 	}
 

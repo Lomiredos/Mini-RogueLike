@@ -5,9 +5,33 @@
 #include <SDL_image.h>
 #include <algorithm>
 #include <random>
+#include <cmath>
 #include "Weapon.h"
-
+#include "InputManager.h"
+#include "Item.h"
 std::mt19937 GameManager::m_mt;
+
+bool GameManager::addItemToInventory(Item* item)
+{
+	for (Item*& slot : m_inventory) {
+		if (!slot) { item->isEquipped = true; slot = item; return true; }
+	}
+	return false;
+}
+
+int GameManager::getSlotAt(Vector2D mousePos)
+{
+	const int slotSize = 64, slotInter = 16, startY = 772, screenW = 880;
+	const int startX = (screenW - (9 * slotSize + 8 * slotInter)) / 2;
+	for (int i = 0; i < 9; i++) {
+		SDL_FRect slot = { (float)(startX + i * (slotSize + slotInter)), (float)startY, (float)slotSize, (float)slotSize };
+		if (mousePos.x >= slot.x && mousePos.x < slot.x + slot.w &&
+			mousePos.y >= slot.y && mousePos.y < slot.y + slot.h)
+			return i;
+	}
+	return -1;
+}
+
 
 int GameManager::init(const char* title, int width, int height, Uint32 flags)
 {
@@ -110,7 +134,7 @@ void GameManager::update(float dt)
 		else if (e->isPerforant() == false && e->isProjectile()) e->marqForDelete = true;
 	}
 
-	if (m_inventoryIndex < m_inventory.size() && m_inventory[m_inventoryIndex])
+	if (m_inventory[m_inventoryIndex])
 		m_inventory[m_inventoryIndex]->update(dt);
 
 
@@ -151,9 +175,42 @@ void GameManager::render()
 	for (Entity* e : m_entities)
 		e->render(m_renderer, m_cam);
 
-	if (m_inventoryIndex < m_inventory.size() && m_inventory[m_inventoryIndex])
+	if (m_inventory[m_inventoryIndex])
 		m_inventory[m_inventoryIndex]->render(m_renderer, m_cam);
 
+	if (m_drawDebug)
+	{
+		// hitbox de toutes les entités
+		SDL_SetRenderDrawColor(m_renderer, 0, 255, 0, 255);
+		for (Entity* e : m_entities) {
+			SDL_FRect r = e->getRect();
+			r.x -= m_cam.x; r.y -= m_cam.y;
+			SDL_RenderDrawRectF(m_renderer, &r);
+		}
+
+		// range + arc de l'arme de mêlée
+		if (m_inventory[m_inventoryIndex] && m_inventory[m_inventoryIndex]->isWeapon())
+		{
+			Vector2D playerPos = m_player->getPosition();
+			Vector2D playerScr = { playerPos.x - m_cam.x, playerPos.y - m_cam.y };
+			Vector2D mousePos  = InputManager::getInstance().getMousePos();
+			Vector2D dir       = { playerScr.x - mousePos.x, playerScr.y - mousePos.y };
+			float weaponAngle  = atan2f(dir.y, dir.x) * (180.f / 3.14159f) - 180;
+			float range        = static_cast<Weapon*>(m_inventory[m_inventoryIndex])->getRange();
+
+			SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
+			drawCircle(m_renderer, (int)playerScr.x, (int)playerScr.y, (int)range);
+
+			float a1 = (weaponAngle + 36.f) * 3.14159f / 180.f;
+			float a2 = (weaponAngle - 36.f) * 3.14159f / 180.f;
+			SDL_RenderDrawLine(m_renderer,
+				(int)playerScr.x, (int)playerScr.y,
+				(int)(playerScr.x + cosf(a1) * range), (int)(playerScr.y + sinf(a1) * range));
+			SDL_RenderDrawLine(m_renderer,
+				(int)playerScr.x, (int)playerScr.y,
+				(int)(playerScr.x + cosf(a2) * range), (int)(playerScr.y + sinf(a2) * range));
+		}
+	}
 
 	m_mapRenderer.drawWalls(m_mapUp, m_cam, m_renderer);
 
@@ -177,6 +234,7 @@ void GameManager::handleInput()
 		if (m_inputManager.IsKeyHeld(SDLK_z) || m_inputManager.IsKeyHeld(SDLK_UP))    vely -= 1;
 		if (m_inputManager.IsKeyHeld(SDLK_s) || m_inputManager.IsKeyHeld(SDLK_DOWN))  vely += 1;
 		if (m_inputManager.IsKeyDown(SDLK_g)) launchGame();
+		if (m_inputManager.IsKeyDown(SDLK_F1)) m_drawDebug = !m_drawDebug;
 
 		m_player->setVelocity(Vector2D((float)velx, (float)vely).Normalized());
 	}
@@ -186,6 +244,49 @@ void GameManager::handleInput()
 		m_inputManager.setMouseDelta(0);
 		m_inventoryIndex %= 9; // bornage
 		if (m_inventoryIndex < 0) m_inventoryIndex = 8; //same
+	}
+
+	if (m_inputManager.IsMouseDown(1) && m_state == GameState::PLAYING) {
+		Vector2D mp = m_inputManager.getMousePos();
+		int slot = getSlotAt(mp);
+		if (slot != -1 && m_inventory[slot]) {
+			m_dragIndex = slot;
+		} else {
+			// pick up item au sol
+			for (auto it = m_entities.begin(); it != m_entities.end(); ++it) {
+				Entity* e = *it;
+				if (!e->isItem()) continue;
+				SDL_FRect screenRect = e->getRect();
+				screenRect.x -= m_cam.x; screenRect.y -= m_cam.y;
+				if (mp.x >= screenRect.x && mp.x < screenRect.x + screenRect.w &&
+					mp.y >= screenRect.y && mp.y < screenRect.y + screenRect.h) {
+					Vector2D toItem = e->getPosition() - m_player->getPosition();
+					if (toItem.Length() <= 50.f) {
+						Item* picked = static_cast<Item*>(e);
+						if (addItemToInventory(picked)) {
+							m_entities.erase(it);
+						}
+					}
+					break;
+				}
+			}
+		}
+	}
+
+	if (m_inputManager.IsMouseReleased(1) && m_dragIndex != -1) {
+		Vector2D mp = m_inputManager.getMousePos();
+		int target = getSlotAt(mp);
+		if (target != -1) {
+			std::swap(m_inventory[m_dragIndex], m_inventory[target]);
+		} else {
+			// drop au pied du player
+			Item* dropped = m_inventory[m_dragIndex];
+			dropped->isEquipped = false;
+			dropped->setPosition(m_player->getPosition());
+			m_entities.push_back(dropped);
+			m_inventory[m_dragIndex] = nullptr;
+		}
+		m_dragIndex = -1;
 	}
 
 	if (m_inputManager.IsMouseDown(1) && m_state == GameState::START) {
@@ -218,7 +319,7 @@ void GameManager::launchGame()
 
 	Vector2D spawnTile = m_dungeonGenerator.generate(m_mapDown, m_mapUp, m_mt);
 
-	SDL_FRect spawnRect = { spawnTile.x * 32, spawnTile.y * 32, 32, 56 };
+	SDL_FRect spawnRect = { spawnTile.x * 32, spawnTile.y * 32, 24, 28 };
 	if (m_player == nullptr)
 		m_player = createEntity<Player>(spawnRect, 300, 5);
 	else
@@ -246,8 +347,9 @@ void GameManager::launchGame()
 	t->GetAnimator().play("Idle");
 
 
-	m_inventory.push_back(new Bow());
-	m_inventory.push_back(new RedStaff());
+	addItemToInventory(new Bow());
+	addItemToInventory(new RedStaff());
+	addItemToInventory(new Sword());
 
 	
 }
@@ -359,8 +461,14 @@ void GameManager::DrawUi()
 				SDL_RenderDrawRectF(m_renderer, &slot);
 			}
 
-			if (i < m_inventory.size()) m_inventory[i]->show(m_renderer, slot);
+			if (i != m_dragIndex && m_inventory[i]) m_inventory[i]->show(m_renderer, slot);
+		}
 
+		// item sous le curseur pendant le drag
+		if (m_dragIndex != -1 && m_inventory[m_dragIndex]) {
+			Vector2D mp = m_inputManager.getMousePos();
+			SDL_FRect cursor = { mp.x - 32, mp.y - 32, 64, 64 };
+			m_inventory[m_dragIndex]->show(m_renderer, cursor);
 		}
 	}
 }

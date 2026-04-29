@@ -64,6 +64,7 @@ struct Cell {
 };
 
 void drawFilledCircle(SDL_Renderer* renderer, int cx, int cy, int r);
+void drawCircle(SDL_Renderer* renderer, int cx, int cy, int r);
 
 float lerp(float a, float b, float t);
 

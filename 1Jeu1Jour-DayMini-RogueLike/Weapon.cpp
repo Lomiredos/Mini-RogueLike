@@ -5,6 +5,7 @@
 
 void Weapon::update(float _dt)
 {
+	if (!isEquipped) return;
 	Vector2D mousePos = InputManager::getInstance().getMousePos();
 	Vector2D camPos = GameManager::getInstance().getCamera().getPosition();
 
@@ -17,6 +18,34 @@ void Weapon::update(float _dt)
 	setPosition(playerPos, m_offSetX, m_offSetY);
 
 	m_rotation = dir.Angle() - m_angle; //le sprite pointe vers le haut
+
+	// cooldowns
+	for (auto it = m_hitCooldowns.begin(); it != m_hitCooldowns.end(); ) {
+		it->second -= _dt;
+		if (it->second <= 0.f) it = m_hitCooldowns.erase(it);
+		else ++it;
+	}
+
+	if (m_isMelee) {
+		Player* player = GameManager::getInstance().getPlayer();
+		for (Entity* e : GameManager::getInstance().getEntities()) {
+			if (!e->isAlive() || e == player) continue;
+
+			Vector2D toEnemy = e->getPosition() - playerPos;
+			if (toEnemy.Length() > m_range) continue;
+
+			float angleToEnemy = toEnemy.Angle() + 90;
+			float diff = angleToEnemy - m_rotation;
+			while (diff > 180.f) diff -= 360.f;
+			while (diff < -180.f) diff += 360.f;
+			if (std::abs(diff) > 36.f) continue;
+
+			AliveEntity* alive = static_cast<AliveEntity*>(e);
+			if (m_hitCooldowns.count(alive)) continue;
+			alive->damage(1);
+			m_hitCooldowns[alive] = 0.5f;
+		}
+	}
 
 }
 
@@ -33,14 +62,23 @@ void Weapon::render(SDL_Renderer* _renderer, Camera _cam)
 
 void Bow::update(float _dt)
 {
-
+	if (!isEquipped) return;
 	Weapon::update(_dt);
-	if (InputManager::getInstance().IsMouseHeld(1)) m_count += _dt;
+	if (InputManager::getInstance().IsMouseHeld(1)) {
+		m_count += _dt;
+		if (m_count > 1) {
+			GetAnimator().play("Ready");
+			GetAnimator().update(10, m_texture->getTexture());
+
+		}
+	}
 
 
 	if (InputManager::getInstance().IsMouseDown(1)) {
+
 		GetAnimator().play("Used");
 		GetAnimator().update(10, m_texture->getTexture());
+
 	}
 	if (InputManager::getInstance().IsMouseReleased(1)) {
 		GetAnimator().play("Base");
@@ -67,7 +105,7 @@ void Bow::update(float _dt)
 
 void RedStaff::update(float _dt)
 {
-
+	if (!isEquipped) return;
 	Weapon::update(_dt);
 	m_rotation = 0.f;
 

@@ -14,6 +14,8 @@ protected:
 	Vector2D m_velocity;
 	float m_rotation = 0;
 	float m_speed;
+	float m_whiteTimer    = 0.f;
+	float m_whiteDuration = 1.f;
 	std::shared_ptr<Texture> m_texture = nullptr;
 	Animator m_animator;
 
@@ -53,6 +55,7 @@ public:
 	virtual bool isProjectile() const { return false; }
 	virtual bool isPerforant() const { return false; }
 	virtual bool isAlive() const { return false; }
+	virtual bool isWeapon() const { return false; }
 
 	//GENERAL
 	void correctPos(Vector2D _bounds);

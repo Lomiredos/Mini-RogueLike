@@ -1,4 +1,5 @@
 #include "Player.h"
+#include <cmath>
 #include "InputManager.h"
 #include "SoundManager.h"
 
@@ -10,7 +11,7 @@ Player::Player(SDL_FRect _rect, float _speed, int _hp) : AliveEntity(_rect, _spe
 	setTexture(AssetsManager::getInstance().getTexture("TileSet"));
 	GetAnimator().loadFromJson("assets/JsonAnimation/player.json");
 	GetAnimator().play("Idle");
-
+	GetAnimator().ApplyScale({ 32.f, 56.f });
 
 
 	//juste deux state pour le player
@@ -56,6 +57,8 @@ void Player::reset(SDL_FRect _rect)
 
 void Player::update(float _dt)
 {
+	if (m_whiteTimer > 0.f) m_whiteTimer -= _dt;
+
 	Vector2D translation = m_velocity;
 
 	m_rect.x += translation.x * _dt * m_speed;
@@ -71,6 +74,17 @@ void Player::render(SDL_Renderer* _renderer, Camera _cam)
 	SDL_FRect screenRect = m_rect;
 	screenRect.x -= _cam.x;
 	screenRect.y -= _cam.y;
-	m_animator.draw(_renderer, m_texture->getTexture(), screenRect,m_rotation, m_rotationCenter, (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE));
+	SDL_RendererFlip flip = (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+	m_animator.draw(_renderer, m_texture->getTexture(), screenRect, m_rotation, m_rotationCenter, flip);
+
+	if (m_whiteTimer > 0.f) {
+		float intensity = sinf(3.14159f * (1.f - m_whiteTimer / m_whiteDuration));
+		Uint8 col = (Uint8)(255 * intensity);
+		SDL_SetTextureColorMod(m_texture->getTexture(), col, col, col);
+		SDL_SetTextureBlendMode(m_texture->getTexture(), SDL_BLENDMODE_ADD);
+		m_animator.draw(_renderer, m_texture->getTexture(), screenRect, m_rotation, m_rotationCenter, flip);
+		SDL_SetTextureBlendMode(m_texture->getTexture(), SDL_BLENDMODE_BLEND);
+		SDL_SetTextureColorMod(m_texture->getTexture(), 255, 255, 255);
+	}
 
 }

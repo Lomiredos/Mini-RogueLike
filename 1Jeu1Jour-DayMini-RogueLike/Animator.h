@@ -35,6 +35,9 @@ private:
 
 	SDL_Rect m_srcRect = {};
 
+	bool      m_hasDrawSize = false;
+	SDL_FPoint m_drawSize   = {};
+
 public:
 
 	void addClip(const std::string& _name, std::vector<int> _frames, float _frameTime, bool _loop, int _frameWidth, int _frameHeight);
@@ -42,7 +45,10 @@ public:
 	bool isFinished() const;
 	void loadFromJson(const char* _path);
 	void update(float _dt, SDL_Texture* _texture);
-	void draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _destination,float _rotation, SDL_FPoint _center, SDL_RendererFlip _flip);
+	void draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _destination, float _rotation, SDL_FPoint _center, SDL_RendererFlip _flip);
+
+	void ApplyScale(SDL_FPoint _size) { m_drawSize = _size; m_hasDrawSize = true; }
+	void ResetScale()                 { m_hasDrawSize = false; }
 
 	const AnimationClip& getCurrentClip() const;
 };
