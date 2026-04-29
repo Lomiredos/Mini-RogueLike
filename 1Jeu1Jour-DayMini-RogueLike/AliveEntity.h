@@ -6,7 +6,6 @@
 class AliveEntity : public Entity
 {
 private:
-	bool m_isDead = false;
 	int m_maxHp, m_hp;
 
 
@@ -16,7 +15,7 @@ public:
 	void damage(int _amout) {
 		m_hp -= _amout;
 		if (m_hp < 0) {
-			m_isDead = true;
+			marqForDelete = true;
 			std::cout << "dead" << std::endl;
 		}
 	}

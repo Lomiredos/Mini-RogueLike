@@ -33,5 +33,12 @@ public:
 		m_hits.push_back(a);
 	}
 
+	virtual void OnHit() {};
 };
 
+
+class ProjectilePerfo : public Projectile {
+public:
+	ProjectilePerfo(SDL_FRect _rect, float _speed, float _rotation, Vector2D _velocity, const char* _json) : Projectile(_rect, _speed, _rotation, _velocity, _json) {}
+	bool isPerforant()const override { return true; }
+};

@@ -18,6 +18,7 @@ protected:
 	Animator m_animator;
 
 public:
+	bool marqForDelete = false;
 
 	Entity(SDL_FRect _rect, float _speed) : m_rect(_rect), m_speed(_speed), m_rotationCenter({ m_rect.w / 2, m_rect.h / 2 }) {};
 
@@ -50,6 +51,7 @@ public:
 	float getSpeed() const { return m_speed; }
 	virtual bool isItem() const { return false; }
 	virtual bool isProjectile() const { return false; }
+	virtual bool isPerforant() const { return false; }
 	virtual bool isAlive() const { return false; }
 
 	//GENERAL

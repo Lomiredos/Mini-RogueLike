@@ -88,6 +88,11 @@ void GameManager::clean()
 
 void GameManager::update(float dt)
 {
+	m_entities.erase(std::remove_if(m_entities.begin(), m_entities.end(), [](Entity* e) {
+		if (e->marqForDelete) { delete e; return true; }
+		return false;
+	}), m_entities.end());
+
 	if (m_state == GameState::PLAYING) {
 		m_cam.x = m_player->getPosition().x - m_windowSize.x / 2;
 		m_cam.y = m_player->getPosition().y - m_windowSize.y / 2;
@@ -95,13 +100,14 @@ void GameManager::update(float dt)
 
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
-		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32); //on calcule X et Y differament car on veux que les entité
+		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32); //on calcule X et Y differament car on veux que les entitï¿½
 		int ty = (int)(NextPos.y / 32);															//puisse passer devant/deriere les mur en Y mais pas en X
 
 		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown[tx].size()) continue;
 
 		if (isWalkable(m_mapDown[tx][ty].type))
 			e->update(dt);
+		else if (e->isPerforant() == false && e->isProjectile()) e->marqForDelete = true;
 	}
 
 	if (m_inventoryIndex < m_inventory.size() && m_inventory[m_inventoryIndex])
@@ -241,7 +247,7 @@ void GameManager::launchGame()
 
 
 	m_inventory.push_back(new Bow());
-	m_inventory.push_back(new Sword());
+	m_inventory.push_back(new RedStaff());
 
 	
 }
@@ -265,15 +271,16 @@ void GameManager::CollisionLogic()
 
 			if (m_entities[i]->isProjectile() && m_entities[j]->isAlive()) {
 				static_cast<Projectile*>(m_entities[i])->Hit(static_cast<AliveEntity*>(m_entities[j]));
+				if (!m_entities[i]->isPerforant() && m_entities[j] != m_player) m_entities[i]->marqForDelete = true; // la condition player est moche mais provisoir
 				continue;
 			}
 			if (m_entities[i]->isAlive() && m_entities[j]->isProjectile()) {
 				static_cast<Projectile*>(m_entities[j])->Hit(static_cast<AliveEntity*>(m_entities[i]));
+				if (!m_entities[j]->isPerforant() && m_entities[i] != m_player) m_entities[j]->marqForDelete = true;
 				continue;
 			}
 
 			if (m_entities[i]->isProjectile() && m_entities[j]->isProjectile()) continue;
-
 
 
 

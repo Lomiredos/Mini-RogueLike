@@ -8,6 +8,7 @@ void Projectile::render(SDL_Renderer* _renderer, Camera _cam)
 
 
 	m_animator.draw(_renderer, m_texture->getTexture(), screenRect, m_rotation, m_rotationCenter, SDL_FLIP_NONE);
-
-
 }
+
+
+

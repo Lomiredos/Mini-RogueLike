@@ -23,10 +23,16 @@ public:
 
 
 
-class Arrow : public Projectile {
+class Arrow : public ProjectilePerfo {
 public:
-	Arrow(SDL_FRect _rect, float _speed, float _rotation, Vector2D _velocity) : Projectile(_rect, _speed, _rotation, _velocity, "assets/JsonAnimation/Arrow.json") { }
+	Arrow(SDL_FRect _rect, float _speed, float _rotation, Vector2D _velocity) : ProjectilePerfo(_rect, _speed, _rotation, _velocity, "assets/JsonAnimation/Arrow.json") { }
 };
+
+class FireBall : public Projectile {
+public:
+	FireBall(SDL_FRect _rect, float _speed, float _rotation, Vector2D _velocity) : Projectile(_rect, _speed, _rotation, _velocity, "assets/JsonAnimation/FireBall.json") { }
+};
+
 class Axe : public Weapon {
 public:
 	Axe() : Weapon({ 0, 0, 16, 32 }, "assets/JsonAnimation/Axe.json") {}
@@ -81,7 +87,9 @@ public:
 };
 class RedStaff : public Weapon {
 public:
-	RedStaff() : Weapon({ 0, 0, 16, 32 }, "assets/JsonAnimation/RedStaff.json") {}
+	RedStaff() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/RedStaff.json") { m_offSetX = 0, m_offSetY = -0.45f; m_angle = 180; }
+
+	void update(float _dt) override;
 };
 class RustedSword : public Weapon {
 public:
