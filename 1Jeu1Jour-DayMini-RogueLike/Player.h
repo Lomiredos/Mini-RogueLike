@@ -3,11 +3,10 @@
 #include "StateMachine.h"
 #include "SDL_image.h"
 
-
 class Player : public Entity
 {
 	bool m_isDead = false;
-	StateMachine<Player> m_stateMachine = StateMachine<Player>(this, 2) ;
+	StateMachine<Player> m_stateMachine = StateMachine<Player>(this, 2);
 
 public:
 	Player(SDL_FRect _rect, float _speed);

@@ -27,6 +27,7 @@ struct Clock
 class Entity;
 class BaseEnemy;
 class Player;
+class Item;
 
 enum class GameState { START, MENU, PLAYING, WIN, PAUSE };
 
@@ -53,8 +54,10 @@ class GameManager
 	std::vector<Entity*>           m_entities;
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
-	std::vector<BaseEnemy*>            m_dungeonEnemy;
-	
+	std::vector<BaseEnemy*>        m_dungeonEnemy;
+	std::vector<Item*>             m_inventory;
+
+	int m_inventoryIndex = 0;
 
 	Vector2D m_windowSize;
 	Camera   m_cam;
@@ -110,4 +113,5 @@ private:
 	void launchGame();
 	bool mouseInRect(SDL_FRect rect);
 	void CollisionLogic();
+	void DrawUi();
 };

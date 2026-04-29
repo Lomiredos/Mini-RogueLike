@@ -20,7 +20,7 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 
 	m_renderer = SDL_CreateRenderer(m_window, -1, SDL_RENDERER_ACCELERATED);
 	if (!m_renderer) return 1;
-	
+
 	//image
 	if (IMG_Init(IMG_INIT_PNG) == 0) return 1;
 
@@ -38,8 +38,8 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	m_mt = std::mt19937(std::random_device{}());
 
 	//visu
-	m_cam        = { 435, 435, 0, 0 };
-	m_running    = true;
+	m_cam = { 435, 435, 0, 0 };
+	m_running = true;
 	m_windowSize = { (float)width, (float)height };
 
 	//sound
@@ -94,7 +94,7 @@ void GameManager::update(float dt)
 		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32); //on calcule X et Y differament car on veux que les entité
 		int ty = (int)(NextPos.y / 32);															//puisse passer devant/deriere les mur en Y mais pas en X
 
-		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown[tx].size()) continue; 
+		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown[tx].size()) continue;
 
 		if (isWalkable(m_mapDown[tx][ty].type))
 			e->update(dt);
@@ -111,8 +111,7 @@ void GameManager::render()
 	SDL_Color white = { 255, 255, 255, 255 };
 
 	if (m_state == GameState::START) {
-		char title[] = "Mini-RogueLike";
-		renderText(title, (int)(m_windowSize.x / 2.f), 80, white, m_font, true);
+		renderText("Mini-RogueLike", (int)(m_windowSize.x / 2.f), 80, white, m_font, true);
 
 		SDL_FRect play = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
 		SDL_FRect quit = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
@@ -122,7 +121,7 @@ void GameManager::render()
 		SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
 		SDL_RenderFillRectF(m_renderer, &quit);
 
-		renderText("Play", m_windowSize.x / 2, m_windowSize.y / 3     + 60, white, m_fontSmall, true);
+		renderText("Play", m_windowSize.x / 2, m_windowSize.y / 3 + 60, white, m_fontSmall, true);
 		renderText("Quit", m_windowSize.x / 2, m_windowSize.y / 3 * 2 + 60, white, m_fontSmall, true);
 
 		SDL_RenderPresent(m_renderer);
@@ -135,6 +134,9 @@ void GameManager::render()
 		e->render(m_renderer, m_cam);
 
 	m_mapRenderer.drawWalls(m_mapUp, m_cam, m_renderer);
+
+
+	DrawUi();
 
 	SDL_RenderPresent(m_renderer);
 }
@@ -155,6 +157,13 @@ void GameManager::handleInput()
 		if (m_inputManager.IsKeyDown(SDLK_g)) launchGame();
 
 		m_player->setVelocity(Vector2D((float)velx, (float)vely).Normalized());
+	}
+
+	if (m_inputManager.getMouseDelta() != 0) {
+		m_inventoryIndex -= m_inputManager.getMouseDelta();
+		m_inputManager.setMouseDelta(0);
+		m_inventoryIndex %= 9; // bornage
+		if (m_inventoryIndex < 0) m_inventoryIndex = 8; //same
 	}
 
 	if (m_inputManager.IsMouseDown(1) && m_state == GameState::START) {
@@ -251,6 +260,49 @@ void GameManager::CollisionLogic()
 					m_entities[i]->setPosition(Vector2D(eR.x, eR.y + push * eMult), 0, 0);
 					m_entities[j]->setPosition(Vector2D(oR.x, oR.y - push * oMult), 0, 0);
 				}
+			}
+		}
+	}
+}
+
+void GameManager::DrawUi()
+{
+	//inv
+	{
+		int slotSize = 64;
+		int slotInter = 16;
+		int startY = 772;
+		int maxSize = 9;
+
+		int screenW = 880, screenH = 880;
+
+
+		int totalWidth = maxSize * slotSize + (maxSize - 1) * slotInter;
+		int startX = (screenW - totalWidth) / 2;
+
+		for (int i = 0; i < maxSize; i++)
+		{
+			SDL_Rect slot = { startX + i * (slotSize + slotInter), startY, slotSize, slotSize };
+
+			SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+			SDL_SetRenderDrawColor(m_renderer, 30, 30, 30, 128);
+			SDL_RenderFillRect(m_renderer, &slot);
+
+			if (i == m_inventoryIndex)
+			{
+				
+				SDL_SetRenderDrawColor(m_renderer, 255, 255, 255, 255);
+				for (int t = 0; t < 3; t++) // y'en a trois pour qu'on vois bien sinon c'est tt petit
+				{
+					SDL_Rect border = { slot.x - t, slot.y - t, slot.w + t * 2, slot.h + t * 2 };
+					SDL_RenderDrawRect(m_renderer, &border);
+				}
+			}
+			else
+			{
+				
+				SDL_SetRenderDrawColor(m_renderer, 120, 120, 120, 220);
+				SDL_RenderDrawRect(m_renderer, &slot);
 			}
 		}
 	}
