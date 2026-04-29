@@ -8,7 +8,10 @@ class BaseEnemy : public Entity
 	StateMachine<BaseEnemy> m_stateMachine;
 
 public:
-	BaseEnemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed), m_stateMachine(this, 3) {}
+	BaseEnemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed), m_stateMachine(this, 3) 
+	{
+		//##TODO remplir la stateMachine -> check player
+	}
 
 
 	void render(SDL_Renderer* _renderer, Camera _cam) override;

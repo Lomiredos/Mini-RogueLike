@@ -26,7 +26,10 @@ void BaseEnemy::update(float _dt)
 
 void BaseEnemy::die()
 {
-	//##TODO : pop piece, bruit de mort, particules
+	//##TODO :
+	//pop piece: later
+	//bruit de mort: SoundsManager::getInstance().playSound(XDead.wav);
+	//particule : cree une classe particule, pas de collision, juste un rect, aec un life time, et en faire pop plein avec vel aléatoir, dir aléatoir, rotation aléatoire -> ajouter un float ration a entity et modifier le draw de l'animator  
 }
 
 
