@@ -81,6 +81,8 @@ public:
 	void run();
 	void clean();
 
+	Camera getCamera() const { return m_cam; }
+
 	template<typename T, typename... Args>
 	T* createEntity(Args&&... args) {
 		static_assert(std::is_base_of<Entity, T>::value, "T must be derived from Entity");

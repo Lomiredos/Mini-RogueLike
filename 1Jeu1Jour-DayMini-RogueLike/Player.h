@@ -12,13 +12,6 @@ class Player : public Entity
 public:
 	Player(SDL_FRect _rect, float _speed);
 
-
-	void init(SDL_Renderer* _renderer) {
-
-		setTexture(AssetsManager::getInstance().getTexture(_renderer, "TileSet", "assets/TileSet.png"));
-		GetAnimator().loadFromJson("assets/JsonAnimation/player.json");
-		GetAnimator().play("Idle");
-	}
 	void render(SDL_Renderer* _renderer, Camera _cam) override;
 	void reset(SDL_FRect _rect);
 

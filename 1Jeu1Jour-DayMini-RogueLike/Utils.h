@@ -1,9 +1,11 @@
 #pragma once
 #include <SDL.h>
+#include "Vector2D.h"
 
 struct Camera {
     float x, y;
-    float vx, vy;
+
+    Vector2D getPosition() { return { x, y }; }
 };
 
 //fait avec une IA
@@ -64,4 +66,5 @@ struct Cell {
 void drawFilledCircle(SDL_Renderer* renderer, int cx, int cy, int r);
 
 float lerp(float a, float b, float t);
+
 

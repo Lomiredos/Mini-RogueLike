@@ -5,6 +5,7 @@
 #include <SDL_image.h>
 #include <algorithm>
 #include <random>
+#include "Weapon.h"
 
 std::mt19937 GameManager::m_mt;
 
@@ -38,7 +39,7 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	m_mt = std::mt19937(std::random_device{}());
 
 	//visu
-	m_cam = { 435, 435, 0, 0 };
+	m_cam = { 435, 435};
 	m_running = true;
 	m_windowSize = { (float)width, (float)height };
 
@@ -47,6 +48,9 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	m_soundManager.loadMusic("music", "assets/sounds/music.mp3");
 	m_soundManager.playMusic("music");
 
+	//load fu tileSet
+	m_assetsManager.getTexture(m_renderer, "TileSet", "assets/TileSet.png");
+	
 	return 0;
 }
 
@@ -100,6 +104,10 @@ void GameManager::update(float dt)
 			e->update(dt);
 	}
 
+	if (m_inventoryIndex < m_inventory.size() && m_inventory[m_inventoryIndex])
+		m_inventory[m_inventoryIndex]->update(dt);
+
+
 	CollisionLogic();
 }
 
@@ -130,8 +138,16 @@ void GameManager::render()
 
 	m_mapRenderer.drawFloor(m_mapDown, m_cam, m_renderer);
 
+
+
+	if (m_inventoryIndex < m_inventory.size() && m_inventory[m_inventoryIndex])
+		m_inventory[m_inventoryIndex]->render(m_renderer, m_cam);
+
+
 	for (Entity* e : m_entities)
 		e->render(m_renderer, m_cam);
+
+
 
 	m_mapRenderer.drawWalls(m_mapUp, m_cam, m_renderer);
 
@@ -201,16 +217,32 @@ void GameManager::launchGame()
 		m_player = createEntity<Player>(spawnRect, 300);
 	else
 		m_player->setPosition({ spawnRect.x, spawnRect.y }, 0, 0);
-	m_player->init(m_renderer);
-
 
 
 	SDL_FRect spawn = spawnRect;
 	spawn.x -= 40;
+
 	BaseEnemy* t = createEntity<BaseEnemy>(spawn, 200);
 	t->setTexture(m_assetsManager.getTexture("TileSet"));
 	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
 	t->GetAnimator().play("Idle");
+
+	spawn.x -= 40;
+	t = createEntity<BaseEnemy>(spawn, 200);
+	t->setTexture(m_assetsManager.getTexture("TileSet"));
+	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
+	t->GetAnimator().play("Idle");
+	spawn.x -= 40;
+
+	t = createEntity<BaseEnemy>(spawn, 200);
+	t->setTexture(m_assetsManager.getTexture("TileSet"));
+	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
+	t->GetAnimator().play("Idle");
+
+
+	m_inventory.push_back(new Sword());
+
+	
 }
 
 bool GameManager::mouseInRect(SDL_FRect rect)
@@ -225,8 +257,10 @@ void GameManager::CollisionLogic()
 
 	for (size_t i = 0; i < m_entities.size(); i++) {
 		for (size_t j = i + 1; j < m_entities.size(); j++) {
+
 			if (!m_entities[i]->collision(m_entities[j]->getRect())) continue;
 			if (m_entities[i]->isStatic() && m_entities[j]->isStatic()) continue;
+			if (m_entities[i]->isItem() || m_entities[j]->isItem()) continue; 
 
 			SDL_FRect eR = m_entities[i]->getRect();
 			SDL_FRect oR = m_entities[j]->getRect();
@@ -280,11 +314,11 @@ void GameManager::DrawUi()
 
 		for (int i = 0; i < maxSize; i++)
 		{
-			SDL_Rect slot = { startX + i * (slotSize + slotInter), startY, slotSize, slotSize };
+			SDL_FRect slot = { startX + i * (slotSize + slotInter), startY, slotSize, slotSize };
 
 			SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 			SDL_SetRenderDrawColor(m_renderer, 30, 30, 30, 128);
-			SDL_RenderFillRect(m_renderer, &slot);
+			SDL_RenderFillRectF(m_renderer, &slot);
 
 			if (i == m_inventoryIndex)
 			{
@@ -300,8 +334,11 @@ void GameManager::DrawUi()
 			{
 				
 				SDL_SetRenderDrawColor(m_renderer, 120, 120, 120, 220);
-				SDL_RenderDrawRect(m_renderer, &slot);
+				SDL_RenderDrawRectF(m_renderer, &slot);
 			}
+
+			if (i < m_inventory.size()) m_inventory[i]->show(m_renderer, slot);
+
 		}
 	}
 }

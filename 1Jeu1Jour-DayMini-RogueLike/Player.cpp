@@ -7,6 +7,12 @@
 
 Player::Player(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
 {
+	setTexture(AssetsManager::getInstance().getTexture("TileSet"));
+	GetAnimator().loadFromJson("assets/JsonAnimation/player.json");
+	GetAnimator().play("Idle");
+
+
+
 	//juste deux state pour le player
 	IdlePlayerAction* idle = m_stateMachine.CreateAction<IdlePlayerAction>(0);
 	MovingPlayerAction* walk = m_stateMachine.CreateAction<MovingPlayerAction>(1);
@@ -65,6 +71,6 @@ void Player::render(SDL_Renderer* _renderer, Camera _cam)
 	SDL_FRect screenRect = m_rect;
 	screenRect.x -= _cam.x;
 	screenRect.y -= _cam.y;
-	m_animator.draw(_renderer, m_texture->getTexture(), screenRect, (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE));
+	m_animator.draw(_renderer, m_texture->getTexture(), screenRect,m_rotation, m_rotationCenter, (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE));
 
 }

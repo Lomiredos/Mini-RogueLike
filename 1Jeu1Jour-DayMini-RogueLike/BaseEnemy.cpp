@@ -9,7 +9,7 @@ void BaseEnemy::render(SDL_Renderer* _renderer, Camera _cam)
 	screenRect.x -= _cam.x;
 	screenRect.y -= _cam.y;
 
-	m_animator.draw(_renderer, m_texture->getTexture(), screenRect, (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE));
+	m_animator.draw(_renderer, m_texture->getTexture(), screenRect, m_rotation, m_rotationCenter, (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE));
 	
 }
 

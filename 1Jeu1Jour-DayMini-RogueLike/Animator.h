@@ -42,7 +42,7 @@ public:
 	bool isFinished() const;
 	void loadFromJson(const char* _path);
 	void update(float _dt, SDL_Texture* _texture);
-	void draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _destination, SDL_RendererFlip _flip);
+	void draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _destination,float _rotation, SDL_FPoint _center, SDL_RendererFlip _flip);
 
 	const AnimationClip& getCurrentClip() const;
 };

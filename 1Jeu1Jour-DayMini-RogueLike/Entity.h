@@ -10,14 +10,16 @@ class Entity
 {
 protected:
 	SDL_FRect m_rect;
+	SDL_FPoint m_rotationCenter;
 	Vector2D m_velocity;
+	float m_rotation = 0;
 	float m_speed;
 	std::shared_ptr<Texture> m_texture = nullptr;
 	Animator m_animator;
 
 public:
 
-	Entity(SDL_FRect _rect, float _speed) : m_rect(_rect), m_speed(_speed) {};
+	Entity(SDL_FRect _rect, float _speed) : m_rect(_rect), m_speed(_speed), m_rotationCenter({ m_rect.w / 2, m_rect.h / 2 }) {};
 
 
 	//FONC A OVERRIDE
@@ -46,6 +48,7 @@ public:
 	//GET
 	SDL_FRect getRect() const { return m_rect; }
 	float getSpeed() const { return m_speed; }
+	virtual bool isItem() const { return false; }
 
 	//GENERAL
 	void correctPos(Vector2D _bounds);

@@ -32,6 +32,7 @@ public:
     // Utilitaires
     float Length() const;
     float Distance(const Vector2D& vec) const;
+    float Angle() const;
     Vector2D Normalized() const;
     Vector2D& Zero();
 

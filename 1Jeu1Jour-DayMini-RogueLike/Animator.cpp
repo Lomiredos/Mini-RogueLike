@@ -28,6 +28,7 @@ void Animator::loadFromJson(const char* _path)
 	}
 
 	m_currentFrame = 0;
+
 }
 
 void Animator::addClip(const std::string& _name, std::vector<int> _frames, float _frameTime, bool _loop, int _frameWidth, int _frameHeight)
@@ -89,9 +90,9 @@ void Animator::update(float _dt, SDL_Texture* _texture)
 	m_srcRect = { col * m_animationSet.frameWidth, row * m_animationSet.frameHeight, m_animationSet.frameWidth, m_animationSet.frameHeight };
 }
 
-void Animator::draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _destination, SDL_RendererFlip _flip)
+void Animator::draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _destination, float _rotation, SDL_FPoint _center, SDL_RendererFlip _flip)
 {
-	SDL_RenderCopyExF(_renderer, _texture, &m_srcRect, &_destination, 0, nullptr, _flip);
+	SDL_RenderCopyExF(_renderer, _texture, &m_srcRect, &_destination, _rotation, &_center , _flip);
 }
 
 bool Animator::isFinished() const

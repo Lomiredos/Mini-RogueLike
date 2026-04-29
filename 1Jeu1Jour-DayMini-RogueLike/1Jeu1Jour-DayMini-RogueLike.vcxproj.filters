@@ -61,6 +61,9 @@
     <Filter Include="Headers\Rendering">
       <UniqueIdentifier>{C3D4E5F6-3456-789A-CDEF-012345678902}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Headers\Items">
+      <UniqueIdentifier>{5ceca6e5-6a6d-4b13-a6f0-49ea5a2ac624}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -118,6 +121,9 @@
       <Filter>Sources\Rendering</Filter>
     </ClCompile>
     <ClCompile Include="Item.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Weapon.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
   </ItemGroup>
@@ -186,6 +192,9 @@
       <Filter>Headers\Rendering</Filter>
     </ClInclude>
     <ClInclude Include="Item.h">
+      <Filter>Headers\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapon.h">
       <Filter>Headers</Filter>
     </ClInclude>
   </ItemGroup>
