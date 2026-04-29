@@ -126,6 +126,12 @@
     <ClCompile Include="Weapon.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
+    <ClCompile Include="Projectile.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="AliveEntity.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="GameManager.h">
@@ -195,6 +201,12 @@
       <Filter>Headers\Items</Filter>
     </ClInclude>
     <ClInclude Include="Weapon.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Projectile.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="AliveEntity.h">
       <Filter>Headers</Filter>
     </ClInclude>
   </ItemGroup>

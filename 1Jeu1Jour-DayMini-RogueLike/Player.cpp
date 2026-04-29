@@ -5,7 +5,7 @@
 #include "PlayerAction.h"
 #include "PlayerCondition.h"
 
-Player::Player(SDL_FRect _rect, float _speed) : Entity(_rect, _speed)
+Player::Player(SDL_FRect _rect, float _speed, int _hp) : AliveEntity(_rect, _speed, _hp)
 {
 	setTexture(AssetsManager::getInstance().getTexture("TileSet"));
 	GetAnimator().loadFromJson("assets/JsonAnimation/player.json");

@@ -140,13 +140,13 @@ void GameManager::render()
 
 
 
-	if (m_inventoryIndex < m_inventory.size() && m_inventory[m_inventoryIndex])
-		m_inventory[m_inventoryIndex]->render(m_renderer, m_cam);
 
 
 	for (Entity* e : m_entities)
 		e->render(m_renderer, m_cam);
 
+	if (m_inventoryIndex < m_inventory.size() && m_inventory[m_inventoryIndex])
+		m_inventory[m_inventoryIndex]->render(m_renderer, m_cam);
 
 
 	m_mapRenderer.drawWalls(m_mapUp, m_cam, m_renderer);
@@ -214,7 +214,7 @@ void GameManager::launchGame()
 
 	SDL_FRect spawnRect = { spawnTile.x * 32, spawnTile.y * 32, 32, 56 };
 	if (m_player == nullptr)
-		m_player = createEntity<Player>(spawnRect, 300);
+		m_player = createEntity<Player>(spawnRect, 300, 5);
 	else
 		m_player->setPosition({ spawnRect.x, spawnRect.y }, 0, 0);
 
@@ -222,24 +222,25 @@ void GameManager::launchGame()
 	SDL_FRect spawn = spawnRect;
 	spawn.x -= 40;
 
-	BaseEnemy* t = createEntity<BaseEnemy>(spawn, 200);
+	BaseEnemy* t = createEntity<BaseEnemy>(spawn, 200, 3);
 	t->setTexture(m_assetsManager.getTexture("TileSet"));
 	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
 	t->GetAnimator().play("Idle");
 
 	spawn.x -= 40;
-	t = createEntity<BaseEnemy>(spawn, 200);
+	t = createEntity<BaseEnemy>(spawn, 200, 3);
 	t->setTexture(m_assetsManager.getTexture("TileSet"));
 	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
 	t->GetAnimator().play("Idle");
 	spawn.x -= 40;
 
-	t = createEntity<BaseEnemy>(spawn, 200);
+	t = createEntity<BaseEnemy>(spawn, 200, 3);
 	t->setTexture(m_assetsManager.getTexture("TileSet"));
 	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
 	t->GetAnimator().play("Idle");
 
 
+	m_inventory.push_back(new Bow());
 	m_inventory.push_back(new Sword());
 
 	
@@ -261,6 +262,20 @@ void GameManager::CollisionLogic()
 			if (!m_entities[i]->collision(m_entities[j]->getRect())) continue;
 			if (m_entities[i]->isStatic() && m_entities[j]->isStatic()) continue;
 			if (m_entities[i]->isItem() || m_entities[j]->isItem()) continue; 
+
+			if (m_entities[i]->isProjectile() && m_entities[j]->isAlive()) {
+				static_cast<Projectile*>(m_entities[i])->Hit(static_cast<AliveEntity*>(m_entities[j]));
+				continue;
+			}
+			if (m_entities[i]->isAlive() && m_entities[j]->isProjectile()) {
+				static_cast<Projectile*>(m_entities[j])->Hit(static_cast<AliveEntity*>(m_entities[i]));
+				continue;
+			}
+
+			if (m_entities[i]->isProjectile() && m_entities[j]->isProjectile()) continue;
+
+
+
 
 			SDL_FRect eR = m_entities[i]->getRect();
 			SDL_FRect oR = m_entities[j]->getRect();

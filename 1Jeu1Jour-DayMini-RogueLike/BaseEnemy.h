@@ -1,14 +1,14 @@
 #pragma once
-#include "Entity.h"
+#include "AliveEntity.h"
 #include "StateMachine.h"
 
-class BaseEnemy : public Entity
+class BaseEnemy : public AliveEntity
 {
 	bool m_isDead = false;
 	StateMachine<BaseEnemy> m_stateMachine;
 
 public:
-	BaseEnemy(SDL_FRect _rect, float _speed) : Entity(_rect, _speed), m_stateMachine(this, 3) 
+	BaseEnemy(SDL_FRect _rect, float _speed, int _hp) : AliveEntity(_rect, _speed, _hp), m_stateMachine(this, 3) 
 	{
 		//##TODO remplir la stateMachine -> check player
 	}

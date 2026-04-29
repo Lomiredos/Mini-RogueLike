@@ -1,7 +1,15 @@
 #pragma once
 #include "Item.h"
+#include "Projectile.h"
+
 class Weapon : public Item
 {
+protected:
+	float m_offSetX = 0;
+	float m_offSetY = 0;
+	int m_angle = 90;
+
+
 public:
 	Weapon(SDL_FRect _rect, const char* _json) : Item(_rect, _json) { m_rotationCenter = { m_rect.w / 2, m_rect.h }; }
 
@@ -15,17 +23,21 @@ public:
 
 
 
-class Arrow : public Weapon {
+class Arrow : public Projectile {
 public:
-	Arrow() : Weapon({ 0, 0, 16, 32 }, "assets/JsonAnimation/Arrow.json") {}
+	Arrow(SDL_FRect _rect, float _speed, float _rotation, Vector2D _velocity) : Projectile(_rect, _speed, _rotation, _velocity, "assets/JsonAnimation/Arrow.json") { }
 };
 class Axe : public Weapon {
 public:
 	Axe() : Weapon({ 0, 0, 16, 32 }, "assets/JsonAnimation/Axe.json") {}
 };
 class Bow : public Weapon {
+private:
+	float m_count = 0;
 public:
-	Bow() : Weapon({ 0, 0, 16, 32 }, "assets/JsonAnimation/Bow.json") { m_rotationCenter = { m_rect.w / 2, m_rect.h / 2 }; }
+	Bow() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/Bow.json") { m_rotationCenter = { 0, m_rect.h / 2 }; m_offSetX = 0, m_offSetY = -0.45f; m_angle = 180; }
+
+	void update(float _dt) override;
 };
 class Club : public Weapon {
 public:
@@ -98,7 +110,7 @@ public:
 };
 class Sword : public Weapon {
 public:
-	Sword() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/Sword.json") { }
+	Sword() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/Sword.json") { m_offSetX = -0.6f, m_offSetY = -0.8f; }
 };
 class Sword2 : public Weapon {
 public:

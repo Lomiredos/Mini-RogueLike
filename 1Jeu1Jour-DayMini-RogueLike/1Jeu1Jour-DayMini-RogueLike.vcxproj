@@ -131,6 +131,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AliveEntity.cpp" />
     <ClCompile Include="Animator.cpp" />
     <ClCompile Include="AssetsManager.cpp" />
     <ClCompile Include="EnemyAction.cpp" />
@@ -146,6 +147,7 @@
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerAction.cpp" />
     <ClCompile Include="PlayerCondition.cpp" />
+    <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="SoundManager.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Utils.cpp" />
@@ -154,6 +156,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Action.h" />
+    <ClInclude Include="AliveEntity.h" />
     <ClInclude Include="Animator.h" />
     <ClInclude Include="AssetsManager.h" />
     <ClInclude Include="Condition.h" />
@@ -169,6 +172,7 @@
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerAction.h" />
     <ClInclude Include="PlayerCondition.h" />
+    <ClInclude Include="Projectile.h" />
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="StateMachine.h" />
     <ClInclude Include="Texture.h" />

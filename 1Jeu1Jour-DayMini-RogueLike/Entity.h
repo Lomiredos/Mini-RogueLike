@@ -49,6 +49,8 @@ public:
 	SDL_FRect getRect() const { return m_rect; }
 	float getSpeed() const { return m_speed; }
 	virtual bool isItem() const { return false; }
+	virtual bool isProjectile() const { return false; }
+	virtual bool isAlive() const { return false; }
 
 	//GENERAL
 	void correctPos(Vector2D _bounds);
