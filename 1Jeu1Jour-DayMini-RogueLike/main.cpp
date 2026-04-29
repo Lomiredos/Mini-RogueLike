@@ -9,7 +9,7 @@ int main(int argc, char* argv[]) {
 	GameManager& GM = GameManager::getInstance();
 	
 	
-	if (GM.init("Mini-RogurLike", 880, 880, 0) != 0) {
+	if (GM.init("Mini-RogueLike", 880, 880, 0) != 0) {
 		std::cout << "quelque chose n'a pas marché lors de l'initialisation\n";
 		return 1;
 	}

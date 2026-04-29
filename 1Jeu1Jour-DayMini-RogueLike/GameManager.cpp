@@ -12,6 +12,7 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 {
 	if (SDL_Init(SDL_INIT_VIDEO) != 0) return 1;
 
+	//Fenetre
 	m_window = SDL_CreateWindow(title,
 		SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
 		width, height, flags);
@@ -19,23 +20,29 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 
 	m_renderer = SDL_CreateRenderer(m_window, -1, SDL_RENDERER_ACCELERATED);
 	if (!m_renderer) return 1;
-
+	
+	//image
 	if (IMG_Init(IMG_INIT_PNG) == 0) return 1;
 
+	//font
 	if (TTF_Init() != 0) return 1;
 	m_font = TTF_OpenFont("KiwiSoda.ttf", 72);
 	if (!m_font) return 1;
 	m_fontSmall = TTF_OpenFont("KiwiSoda.ttf", 32);
 	if (!m_fontSmall) return 1;
 
+	//maze
 	if (!m_mapRenderer.init(m_renderer)) return 1;
 
+	//random
 	m_mt = std::mt19937(std::random_device{}());
 
+	//visu
 	m_cam        = { 435, 435, 0, 0 };
 	m_running    = true;
 	m_windowSize = { (float)width, (float)height };
 
+	//sound
 	m_soundManager.init();
 	m_soundManager.loadMusic("music", "assets/sounds/music.mp3");
 	m_soundManager.playMusic("music");
@@ -84,49 +91,16 @@ void GameManager::update(float dt)
 
 	for (Entity* e : m_entities) {
 		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
-		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32);
-		int ty = (int)(NextPos.y / 32);
-		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown[tx].size()) continue;
+		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32); //on calcule X et Y differament car on veux que les entité
+		int ty = (int)(NextPos.y / 32);															//puisse passer devant/deriere les mur en Y mais pas en X
+
+		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown[tx].size()) continue; 
 
 		if (isWalkable(m_mapDown[tx][ty].type))
 			e->update(dt);
 	}
 
-	for (size_t i = 0; i < m_entities.size(); i++) {
-		for (size_t j = i + 1; j < m_entities.size(); j++) {
-			if (!m_entities[i]->collision(m_entities[j]->getRect())) continue;
-			if (m_entities[i]->isStatic() && m_entities[j]->isStatic()) continue;
-
-			SDL_FRect eR = m_entities[i]->getRect();
-			SDL_FRect oR = m_entities[j]->getRect();
-
-			float overlapX = std::min(eR.x + eR.w, oR.x + oR.w) - std::max(eR.x, oR.x);
-			float overlapY = std::min(eR.y + eR.h, oR.y + oR.h) - std::max(eR.y, oR.y);
-
-			float eMult = m_entities[i]->isStatic() ? 0.f : (m_entities[j]->isStatic() ? 1.f : 0.5f);
-			float oMult = m_entities[j]->isStatic() ? 0.f : (m_entities[i]->isStatic() ? 1.f : 0.5f);
-
-			if (overlapX < overlapY) {
-				float push = overlapX / 2.f;
-				if (eR.x < oR.x) {
-					m_entities[i]->setPosition(Vector2D(eR.x - push * eMult, eR.y), 0, 0);
-					m_entities[j]->setPosition(Vector2D(oR.x + push * oMult, oR.y), 0, 0);
-				} else {
-					m_entities[i]->setPosition(Vector2D(eR.x + push * eMult, eR.y), 0, 0);
-					m_entities[j]->setPosition(Vector2D(oR.x - push * oMult, oR.y), 0, 0);
-				}
-			} else {
-				float push = overlapY / 2.f;
-				if (eR.y < oR.y) {
-					m_entities[i]->setPosition(Vector2D(eR.x, eR.y - push * eMult), 0, 0);
-					m_entities[j]->setPosition(Vector2D(oR.x, oR.y + push * oMult), 0, 0);
-				} else {
-					m_entities[i]->setPosition(Vector2D(eR.x, eR.y + push * eMult), 0, 0);
-					m_entities[j]->setPosition(Vector2D(oR.x, oR.y - push * oMult), 0, 0);
-				}
-			}
-		}
-	}
+	CollisionLogic();
 }
 
 void GameManager::render()
@@ -227,4 +201,47 @@ bool GameManager::mouseInRect(SDL_FRect rect)
 	Vector2D mouse = m_inputManager.getMousePos();
 	return mouse.x >= rect.x && mouse.x <= rect.x + rect.w
 		&& mouse.y >= rect.y && mouse.y <= rect.y + rect.h;
+}
+
+void GameManager::CollisionLogic()
+{
+
+	for (size_t i = 0; i < m_entities.size(); i++) {
+		for (size_t j = i + 1; j < m_entities.size(); j++) {
+			if (!m_entities[i]->collision(m_entities[j]->getRect())) continue;
+			if (m_entities[i]->isStatic() && m_entities[j]->isStatic()) continue;
+
+			SDL_FRect eR = m_entities[i]->getRect();
+			SDL_FRect oR = m_entities[j]->getRect();
+
+			float overlapX = std::min(eR.x + eR.w, oR.x + oR.w) - std::max(eR.x, oR.x);
+			float overlapY = std::min(eR.y + eR.h, oR.y + oR.h) - std::max(eR.y, oR.y);
+
+			float eMult = m_entities[i]->isStatic() ? 0.f : (m_entities[j]->isStatic() ? 1.f : 0.5f);
+			float oMult = m_entities[j]->isStatic() ? 0.f : (m_entities[i]->isStatic() ? 1.f : 0.5f);
+
+			if (overlapX < overlapY) {
+				float push = overlapX / 2.f;
+				if (eR.x < oR.x) {
+					m_entities[i]->setPosition(Vector2D(eR.x - push * eMult, eR.y), 0, 0);
+					m_entities[j]->setPosition(Vector2D(oR.x + push * oMult, oR.y), 0, 0);
+				}
+				else {
+					m_entities[i]->setPosition(Vector2D(eR.x + push * eMult, eR.y), 0, 0);
+					m_entities[j]->setPosition(Vector2D(oR.x - push * oMult, oR.y), 0, 0);
+				}
+			}
+			else {
+				float push = overlapY / 2.f;
+				if (eR.y < oR.y) {
+					m_entities[i]->setPosition(Vector2D(eR.x, eR.y - push * eMult), 0, 0);
+					m_entities[j]->setPosition(Vector2D(oR.x, oR.y + push * oMult), 0, 0);
+				}
+				else {
+					m_entities[i]->setPosition(Vector2D(eR.x, eR.y + push * eMult), 0, 0);
+					m_entities[j]->setPosition(Vector2D(oR.x, oR.y - push * oMult), 0, 0);
+				}
+			}
+		}
+	}
 }

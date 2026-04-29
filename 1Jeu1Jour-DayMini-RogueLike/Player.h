@@ -29,6 +29,8 @@ public:
 
 	bool isDead() const { return m_isDead; }
 
+
+
 	friend class IdlePlayerAction;
 	friend class MovePlayerAction;
 };

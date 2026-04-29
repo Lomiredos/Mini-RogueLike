@@ -6,6 +6,7 @@
 
 #include "InputManager.h"
 #include "SoundManager.h"
+#include "AssetsManager.h"
 #include "Utils.h"
 #include "DungeonGenerator.h"
 #include "MapRenderer.h"
@@ -38,24 +39,30 @@ class GameManager
 	Clock         m_clock;
 	static std::mt19937 m_mt;
 
+
 	InputManager& m_inputManager = InputManager::getInstance();
 	SoundManager& m_soundManager = SoundManager::getInstance();
+	AssetsManager& m_assetsManager = AssetsManager::getInstance();
+
 
 	DungeonGenerator m_dungeonGenerator;
 	MapRenderer      m_mapRenderer;
 
+
+	Player* m_player = nullptr;
 	std::vector<Entity*>           m_entities;
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
+	std::vector<Enemy*>            m_dungeonEnemy;
 	
-	Player* m_player = nullptr;
-	std::vector<Enemy*> m_dungeonEnemy;
 
 	Vector2D m_windowSize;
 	Camera   m_cam;
 
+
 	TTF_Font* m_font      = nullptr;
 	TTF_Font* m_fontSmall = nullptr;
+
 
 	bool m_running = false;
 
