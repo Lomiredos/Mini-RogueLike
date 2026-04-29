@@ -57,7 +57,6 @@ class GameManager
 	std::vector<Entity*>           m_entities;
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
-	std::vector<BaseEnemy*>        m_dungeonEnemy;
 	std::array<Item*, 9>           m_inventory = {};
 
 	int m_inventoryIndex = 0;

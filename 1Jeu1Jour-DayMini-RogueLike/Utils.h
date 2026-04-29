@@ -12,9 +12,35 @@ struct Camera {
 enum class Tile {
     EMPTY = 0,
 
-   
+
+    //Sol
     FLOOR_1 = 1, FLOOR_2, FLOOR_3, FLOOR_4,
-    FLOOR_5,     FLOOR_6, FLOOR_7, FLOOR_8,
+    FLOOR_5, FLOOR_6, FLOOR_7, FLOOR_8,
+
+    //Deco
+    REDFLAG = 11, BLUEFLAG = 12,
+    GREENFLAG = 13, YELLOWFLAG = 14,
+
+
+    //sols avec des crane
+    FLOOR_1B = 15, FLOOR_2B = 16, FLOOR_3B = 17,
+    FLOOR_4B = 18, FLOOR_5B = 19, FLOOR_6B = 20,
+    FLOOR_7B = 21, FLOOR_8B = 22,
+
+    //##TODO corriger ca, ca marche pas
+    // 
+    //fontaine
+    WALL_MID_FOUNTAIN_W = -35,
+    WALL_BOTTOM_FOUNTAIN_W = -36,
+
+    WALL_MID_FOUNTAIN_L = -37,
+    WALL_BOTTOM_FOUNTAIN_L = -38,
+
+    //top
+    WALL_TOP_FOUNTAIN_1 = -39,
+    WALL_TOP_FOUNTAIN_2 = -40,
+    WALL_TOP_FOUNTAIN_3 = -41,
+
 
     // Mur du haut (la face visible du mur vue de dessus)
     WALL_TOP_LEFT  = -1,

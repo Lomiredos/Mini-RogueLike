@@ -54,6 +54,21 @@ SDL_Rect MapRenderer::getRectFromId(Tile tile)
 		case Tile::FLOOR_7: return { 16, 96, 16, 16 };
 		case Tile::FLOOR_8: return { 32, 96, 16, 16 };
 
+		case Tile::REDFLAG:    return { 16, 32, 16, 16 };
+		case Tile::BLUEFLAG:   return { 32, 32, 16, 16 };
+		case Tile::GREENFLAG:  return { 16, 48, 16, 16 };
+		case Tile::YELLOWFLAG: return { 32, 48, 16, 16 };
+
+
+		case Tile::FLOOR_1B: return { 16, 288, 16, 16 };
+		case Tile::FLOOR_2B: return { 32, 288, 16, 16 };
+		case Tile::FLOOR_3B: return { 48, 288, 16, 16 };
+		case Tile::FLOOR_4B: return { 16, 304, 16, 16 };
+		case Tile::FLOOR_5B: return { 32, 304, 16, 16 };
+		case Tile::FLOOR_6B: return { 48, 304, 16, 16 };
+		case Tile::FLOOR_7B: return { 16, 320, 16, 16 };
+		case Tile::FLOOR_8B: return { 32, 320, 16, 16 };
+
 		case Tile::WALL_TOP_LEFT:  return { 16,  0, 16, 16 };
 		case Tile::WALL_TOP_MID:   return { 32,  0, 16, 16 };
 		case Tile::WALL_TOP_RIGHT: return { 48,  0, 16, 16 };

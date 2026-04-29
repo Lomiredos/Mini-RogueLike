@@ -48,6 +48,7 @@ public:
 	void setVelocityY(float _vel) { m_velocity.y = _vel; }
 	float getVelocityY() { return m_velocity.y;}
 
+
 	//GET
 	SDL_FRect getRect() const { return m_rect; }
 	float getSpeed() const { return m_speed; }

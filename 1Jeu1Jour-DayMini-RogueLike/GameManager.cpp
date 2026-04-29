@@ -2,9 +2,11 @@
 #include "Entity.h"
 #include "Player.h"
 #include "BaseEnemy.h"
+#include "Enemies.h"
 #include <SDL_image.h>
 #include <algorithm>
 #include <random>
+#include <functional>
 #include <cmath>
 #include "Weapon.h"
 #include "InputManager.h"
@@ -66,7 +68,7 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	m_mt = std::mt19937(std::random_device{}());
 
 	//visu
-	m_cam = { 435, 435};
+	m_cam = { 435, 435 };
 	m_running = true;
 	m_windowSize = { (float)width, (float)height };
 
@@ -77,7 +79,7 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 
 	//load fu tileSet
 	m_assetsManager.getTexture(m_renderer, "TileSet", "assets/TileSet.png");
-	
+
 	return 0;
 }
 
@@ -121,29 +123,67 @@ void GameManager::update(float dt)
 	m_entities.erase(std::remove_if(m_entities.begin(), m_entities.end(), [](Entity* e) {
 		if (e->marqForDelete) { delete e; return true; }
 		return false;
-	}), m_entities.end());
+		}), m_entities.end());
 
 	if (m_state == GameState::PLAYING) {
-		m_cam.x = m_player->getPosition().x - m_windowSize.x / 2;
-		m_cam.y = m_player->getPosition().y - m_windowSize.y / 2;
+		float targetX = m_player->getPosition().x - m_windowSize.x / 2;
+		float targetY = m_player->getPosition().y - m_windowSize.y / 2;
+		m_cam.x = lerp(m_cam.x, targetX, 8.f * dt);
+		m_cam.y = lerp(m_cam.y, targetY, 8.f * dt);
 	}
 
+	int mapW = (int)m_mapDown.size();
+	int mapH = mapW > 0 ? (int)m_mapDown[0].size() : 0;
+
 	for (Entity* e : m_entities) {
-		Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
-		int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32); //on calcule X et Y differament car on veux que les entit�
-		int ty = (int)(NextPos.y / 32);															//puisse passer devant/deriere les mur en Y mais pas en X
 
-		if (tx < 0 || ty < 0 || tx >= (int)m_mapDown.size() || ty >= (int)m_mapDown[tx].size()) continue;
+		// Résolution d'overlap : pousse l'entité hors des tiles non-walkables
+		{
+			SDL_FRect r = e->getRect();
+			int ox0 = std::max(0,        (int)(r.x / 32));
+			int ox1 = std::min(mapW - 1, (int)((r.x + r.w) / 32));
+			int oy0 = std::max(0,        (int)(r.y / 32));
+			int oy1 = std::min(mapH - 1, (int)((r.y + r.h) / 32));
 
-		if (isWalkable(m_mapDown[tx][ty].type))
-			e->update(dt);
-		else if (e->isPerforant() == false && e->isProjectile()) e->marqForDelete = true;
+			for (int tx = ox0; tx <= ox1; tx++) {
+				for (int ty = oy0; ty <= oy1; ty++) {
+					if (isWalkable(m_mapDown[tx][ty].type)) continue;
+
+					float tileX = tx * 32.f, tileY = ty * 32.f;
+					float overlapX = std::min(r.x + r.w, tileX + 32.f) - std::max(r.x, tileX);
+					float overlapY = std::min(r.y + r.h, tileY + 32.f) - std::max(r.y, tileY);
+					if (overlapX <= 0.f || overlapY <= 0.f) continue;
+
+					if (overlapX < overlapY) {
+						float push = (r.x < tileX) ? -overlapX : overlapX;
+						e->setPosition({ r.x + push, r.y }, 0, 0);
+					} else {
+						float push = (r.y < tileY) ? -overlapY : overlapY;
+						e->setPosition({ r.x, r.y + push }, 0, 0);
+					}
+					r = e->getRect(); // refresh après chaque push
+				}
+			}
+		}
+
+		// Projectiles non-perforants : détruits si leur prochain tile est un mur
+		if (e->isProjectile() && !e->isPerforant()) {
+			Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
+			int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32);
+			int ty = (int)(NextPos.y / 32);
+			if (tx >= 0 && ty >= 0 && tx < mapW && ty < mapH && !isWalkable(m_mapDown[tx][ty].type)) {
+				e->marqForDelete = true;
+				continue;
+			}
+		}
+
+		e->update(dt);
 	}
 
 	if (m_inventory[m_inventoryIndex])
 		m_inventory[m_inventoryIndex]->update(dt);
 
-	// nettoyage des edibles consommés
+	//clean de popo
 	if (m_inventory[m_inventoryIndex] && m_inventory[m_inventoryIndex]->marqForDelete) {
 		delete m_inventory[m_inventoryIndex];
 		m_inventory[m_inventoryIndex] = nullptr;
@@ -191,7 +231,7 @@ void GameManager::render()
 
 	if (m_drawDebug)
 	{
-		// hitbox de toutes les entités
+		// hitboxs
 		SDL_SetRenderDrawColor(m_renderer, 0, 255, 0, 255);
 		for (Entity* e : m_entities) {
 			SDL_FRect r = e->getRect();
@@ -199,15 +239,15 @@ void GameManager::render()
 			SDL_RenderDrawRectF(m_renderer, &r);
 		}
 
-		// range + arc de l'arme de mêlée
+		// range
 		if (m_inventory[m_inventoryIndex] && m_inventory[m_inventoryIndex]->isWeapon())
 		{
 			Vector2D playerPos = m_player->getPosition();
 			Vector2D playerScr = { playerPos.x - m_cam.x, playerPos.y - m_cam.y };
-			Vector2D mousePos  = InputManager::getInstance().getMousePos();
-			Vector2D dir       = { playerScr.x - mousePos.x, playerScr.y - mousePos.y };
-			float weaponAngle  = atan2f(dir.y, dir.x) * (180.f / 3.14159f) - 180;
-			float range        = static_cast<Weapon*>(m_inventory[m_inventoryIndex])->getRange();
+			Vector2D mousePos = InputManager::getInstance().getMousePos();
+			Vector2D dir = { playerScr.x - mousePos.x, playerScr.y - mousePos.y };
+			float weaponAngle = atan2f(dir.y, dir.x) * (180.f / 3.14159f) - 180;
+			float range = static_cast<Weapon*>(m_inventory[m_inventoryIndex])->getRange();
 
 			SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
 			drawCircle(m_renderer, (int)playerScr.x, (int)playerScr.y, (int)range);
@@ -262,7 +302,8 @@ void GameManager::handleInput()
 		int slot = getSlotAt(mp);
 		if (slot != -1 && m_inventory[slot]) {
 			m_dragIndex = slot;
-		} else {
+		}
+		else {
 			// pick up item au sol
 			for (auto it = m_entities.begin(); it != m_entities.end(); ++it) {
 				Entity* e = *it;
@@ -289,7 +330,8 @@ void GameManager::handleInput()
 		int target = getSlotAt(mp);
 		if (target != -1) {
 			std::swap(m_inventory[m_dragIndex], m_inventory[target]);
-		} else {
+		}
+		else {
 			// drop au pied du player
 			Item* dropped = m_inventory[m_dragIndex];
 			dropped->isEquipped = false;
@@ -328,9 +370,16 @@ void GameManager::launchGame()
 {
 	m_state = GameState::PLAYING;
 
-	Vector2D spawnTile = m_dungeonGenerator.generate(m_mapDown, m_mapUp, m_mt);
+	std::vector<RoomInfo> rooms;
+	Vector2D spawnTile = m_dungeonGenerator.generate(m_mapDown, m_mapUp, m_mt, rooms);
 
-	// Construire la grille de pathfinding depuis la carte générée
+
+	for (Entity* e : m_entities) {
+		delete e;
+	}
+	m_entities.clear();
+	m_player = nullptr;
+
 	delete m_pathGrid;
 	int mapW = (int)m_mapDown.size();
 	int mapH = mapW > 0 ? (int)m_mapDown[0].size() : 0;
@@ -346,36 +395,58 @@ void GameManager::launchGame()
 		m_player->setPosition({ spawnRect.x, spawnRect.y }, 0, 0);
 
 
-	SDL_FRect spawn = spawnRect;
-	spawn.x -= 40;
 
-	BaseEnemy* t = createEntity<BaseEnemy>(spawn, 200, 3);
-	t->setTexture(m_assetsManager.getTexture("TileSet"));
-	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
-	t->GetAnimator().play("Idle");
+	using Factory = std::function<BaseEnemy* ()>;
+	std::vector<std::vector<Factory>> families = {
+		{ [&] { return createEntity<BlackSlime>(); }, [&] { return createEntity<GreenSlime>(); } },
+		{ [&] { return createEntity<BlueZombie>(); }, [&] { return createEntity<GreenZombie>(); } },
+		{ [&] { return createEntity<MaskedOrc>(); },  [&] { return createEntity<NackedOrc>(); }, [&] { return createEntity<PaintedOrc>(); } },
+		{ [&] { return createEntity<Imp>(); },         [&] { return createEntity<RedImp1>(); },  [&] { return createEntity<RedImp2>(); } },
+		{ [&] { return createEntity<Skelet>(); } },
+		{ [&] { return createEntity<DarkGuy>(); } },
+	};
 
-	spawn.x -= 40;
-	t = createEntity<BaseEnemy>(spawn, 200, 3);
-	t->setTexture(m_assetsManager.getTexture("TileSet"));
-	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
-	t->GetAnimator().play("Idle");
-	spawn.x -= 40;
+	std::uniform_int_distribution<int> dist_count(3, 7);
 
-	t = createEntity<BaseEnemy>(spawn, 200, 3);
-	t->setTexture(m_assetsManager.getTexture("TileSet"));
-	t->GetAnimator().loadFromJson("assets/JsonAnimation/Orc.json");
-	t->GetAnimator().play("Idle");
+	for (const RoomInfo& room : rooms)
+	{
+		if (room.family < 0) continue; // salle de spawn : pas d'ennemis
+
+		int rw = (int)room.rect.w - 2;
+		int rh = (int)room.rect.h - 2;
+		if (rw <= 0 || rh <= 0) continue;
+
+		std::uniform_int_distribution<int> dist_rx(1, rw);
+		std::uniform_int_distribution<int> dist_ry(1, rh);
+
+		auto& pool = families[room.family];
+		std::uniform_int_distribution<int> dist_type(0, (int)pool.size() - 1);
+
+		int count = dist_count(m_mt);
+		int spawned = 0;
+		while (spawned < count)
+		{
+			bool placed = false;
+			for (int attempt = 0; attempt < 30 && !placed; attempt++)
+			{
+				int tx = (int)room.rect.x + dist_rx(m_mt);
+				int ty = (int)room.rect.y + dist_ry(m_mt);
+
+				if (tx < 0 || ty < 0 || tx >= mapW || ty >= mapH) continue;
+				if (!isWalkable(m_mapDown[tx][ty].type)) continue;
+
+				BaseEnemy* e = pool[dist_type(m_mt)]();
+				e->setPosition({ tx * 32.f, ty * 32.f }, 0, 0);
+				placed = true;
+			}
+			spawned++;
+		}
+	}
 
 
-	addItemToInventory(new Bow());
-	addItemToInventory(new RedStaff());
-	addItemToInventory(new Sword());
-	addItemToInventory(new SmallHealPotion());
-	addItemToInventory(new BigHealPotion());
-	addItemToInventory(new SmallManaPotion());
-	addItemToInventory(new BigManaPotion());
+	addItemToInventory(new LoveSword());
 
-	
+
 }
 
 bool GameManager::mouseInRect(SDL_FRect rect)
@@ -393,7 +464,7 @@ void GameManager::CollisionLogic()
 
 			if (!m_entities[i]->collision(m_entities[j]->getRect())) continue;
 			if (m_entities[i]->isStatic() && m_entities[j]->isStatic()) continue;
-			if (m_entities[i]->isItem() || m_entities[j]->isItem()) continue; 
+			if (m_entities[i]->isItem() || m_entities[j]->isItem()) continue;
 
 			if (m_entities[i]->isProjectile() && m_entities[j]->isAlive()) {
 				static_cast<Projectile*>(m_entities[i])->Hit(static_cast<AliveEntity*>(m_entities[j]));
@@ -470,7 +541,7 @@ void GameManager::DrawUi()
 
 			if (i == m_inventoryIndex)
 			{
-				
+
 				SDL_SetRenderDrawColor(m_renderer, 255, 255, 255, 255);
 				for (int t = 0; t < 3; t++) // y'en a trois pour qu'on vois bien sinon c'est tt petit
 				{
@@ -480,7 +551,7 @@ void GameManager::DrawUi()
 			}
 			else
 			{
-				
+
 				SDL_SetRenderDrawColor(m_renderer, 120, 120, 120, 220);
 				SDL_RenderDrawRectF(m_renderer, &slot);
 			}

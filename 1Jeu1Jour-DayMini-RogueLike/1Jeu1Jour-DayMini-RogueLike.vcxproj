@@ -135,6 +135,7 @@
     <ClCompile Include="Animator.cpp" />
     <ClCompile Include="AssetsManager.cpp" />
     <ClCompile Include="Edible.cpp" />
+    <ClCompile Include="Enemies.cpp" />
     <ClCompile Include="EnemyAction.cpp" />
     <ClCompile Include="EnemyCondition.cpp" />
     <ClCompile Include="BaseEnemy.cpp" />
@@ -164,6 +165,7 @@
     <ClInclude Include="AssetsManager.h" />
     <ClInclude Include="Condition.h" />
     <ClInclude Include="Edible.h" />
+    <ClInclude Include="Enemies.h" />
     <ClInclude Include="EnemyAction.h" />
     <ClInclude Include="EnemyCondition.h" />
     <ClInclude Include="BaseEnemy.h" />

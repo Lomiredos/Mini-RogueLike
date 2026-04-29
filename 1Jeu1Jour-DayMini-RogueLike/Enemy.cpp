@@ -79,7 +79,7 @@ void Enemy::update(float _dt)
 	if (path.empty() || m_pathTimer <= 0.f)
 	{
 		calculatePath();
-		m_pathTimer = 500.f;
+		m_pathTimer = 0.5f;
 	}
 
 	if (!path.empty())

@@ -3,21 +3,23 @@
 #include <unordered_set>
 #include <iostream>
 
-static constexpr int MAP_SIZE   = 110;
+static constexpr int MAP_SIZE = 110;
 static constexpr int MAP_MARGIN = 11;
 
 Vector2D DungeonGenerator::generate(
 	std::vector<std::vector<Cell>>& mapDown,
 	std::vector<std::vector<Cell>>& mapUp,
-	std::mt19937& rng)
+	std::mt19937& rng,
+	std::vector<RoomInfo>& outRooms)
 {
 	m_mapDown = &mapDown;
-	m_mapUp   = &mapUp;
-	m_rng     = &rng;
+	m_mapUp = &mapUp;
+	m_rng = &rng;
 
 	Vector2D spawnPos;
 
 	do {
+		m_rooms.clear();
 		// Init maps
 		mapDown.assign(MAP_SIZE, std::vector<Cell>(MAP_SIZE, { Tile::EMPTY }));
 		mapUp.assign(MAP_SIZE, std::vector<Cell>(MAP_SIZE, { Tile::EMPTY }));
@@ -51,7 +53,7 @@ Vector2D DungeonGenerator::generate(
 				countAdj(x, y, group);
 
 				// Calculer la bounding box du groupe
-				int minX = group[0].first,  maxX = group[0].first;
+				int minX = group[0].first, maxX = group[0].first;
 				int minY = group[0].second, maxY = group[0].second;
 				for (auto& p : group) {
 					minX = std::min(minX, p.first);  maxX = std::max(maxX, p.first);
@@ -77,9 +79,9 @@ Vector2D DungeonGenerator::generate(
 
 			if (isWalkable(mapDown[x][y].type)) continue;
 
-			bool up    = isWalkable(mapDown[x][y + 1].type);
-			bool down  = isWalkable(mapDown[x][y - 1].type);
-			bool left  = isWalkable(mapDown[x - 1][y].type);
+			bool up = isWalkable(mapDown[x][y + 1].type);
+			bool down = isWalkable(mapDown[x][y - 1].type);
+			bool left = isWalkable(mapDown[x - 1][y].type);
 			bool right = isWalkable(mapDown[x + 1][y].type);
 
 			if (up || down) {
@@ -90,8 +92,8 @@ Vector2D DungeonGenerator::generate(
 						mapUp[x - 1][y - 1].type = Tile::WALL_OUTER_TOP_LEFT;
 
 					if (isWall(mapDown[x - 1][y].type) && isWall(mapDown[x + 1][y].type)) {
-						mapDown[x][y].type    = Tile::WALL_MID;
-						mapUp[x][y - 1].type  = Tile::WALL_TOP_MID;
+						mapDown[x][y].type = Tile::WALL_MID;
+						mapUp[x][y - 1].type = Tile::WALL_TOP_MID;
 					}
 					else if (isWall(mapDown[x - 1][y].type)) {
 						mapDown[x][y].type = Tile::WALL_MID_LEFT;
@@ -115,7 +117,7 @@ Vector2D DungeonGenerator::generate(
 					mapDown[x][y].type = Tile::EMPTY;
 
 					if (!isWalkable(mapDown[x - 1][y].type) && !isWalkable(mapDown[x + 1][y].type)) {
-						mapUp[x][y].type     = Tile::WALL_MID;
+						mapUp[x][y].type = Tile::WALL_MID;
 						mapUp[x][y - 1].type = Tile::WALL_TOP_MID;
 					}
 					else if (!isWalkable(mapDown[x - 1][y].type)) {
@@ -141,14 +143,14 @@ Vector2D DungeonGenerator::generate(
 			else if (left || right) {
 				if (left) {
 					mapDown[x][y].type = Tile::EMPTY;
-					if (mapUp[x][y].type     == Tile::EMPTY) mapUp[x][y].type     = Tile::WALL_EDGE_MIDDOWN_LEFT;
+					if (mapUp[x][y].type == Tile::EMPTY) mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
 					if (mapUp[x][y - 1].type == Tile::EMPTY) mapUp[x][y - 1].type = Tile::WALL_EDGE_MIDDOWN_LEFT;
 					if (mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(mapDown[x][y].type) && !isWall(mapDown[x][y + 1].type))
 						mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_RIGHT;
 				}
 				if (right) {
 					mapDown[x][y].type = Tile::EMPTY;
-					if (mapUp[x][y].type     == Tile::EMPTY) mapUp[x][y].type     = Tile::WALL_EDGE_MIDDOWN_RIGHT;
+					if (mapUp[x][y].type == Tile::EMPTY) mapUp[x][y].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
 					if (mapUp[x][y - 1].type == Tile::EMPTY) mapUp[x][y - 1].type = Tile::WALL_EDGE_MIDDOWN_RIGHT;
 					if (mapUp[x][y + 1].type == Tile::EMPTY && !isWalkable(mapDown[x][y].type) && !isWall(mapDown[x][y + 1].type))
 						mapUp[x][y + 1].type = Tile::WALL_OUTER_FRONT_LEFT;
@@ -159,6 +161,9 @@ Vector2D DungeonGenerator::generate(
 			}
 		}
 	}
+	placeDeco();
+
+	outRooms = m_rooms;
 	return spawnPos;
 }
 
@@ -170,6 +175,10 @@ void DungeonGenerator::createMaze(int posX, int posY)
 
 void DungeonGenerator::createRoom(SDL_FRect rect, bool first)
 {
+	std::uniform_int_distribution<int> dist_family(0, 5);
+	int family = first ? -1 : dist_family(*m_rng);
+	m_rooms.push_back({ rect, family });
+
 	createRect(rect);
 
 	std::uniform_int_distribution<int> dist_size(10, std::max(10, rect.w == rect.h ? (int)rect.w : (int)std::max(rect.w, rect.h)));
@@ -216,6 +225,12 @@ void DungeonGenerator::createRoom(SDL_FRect rect, bool first)
 
 void DungeonGenerator::createTunnel(SDL_FRect rect, float anchorX, float anchorY)
 {
+
+	std::uniform_int_distribution<int> dist_type(0, 1);
+	int type = dist_type(*m_rng);
+	m_tunnels.push_back({ rect, type });
+
+
 	createRect(rect);
 
 	std::uniform_int_distribution<int> dist_what(1, 4);
@@ -334,4 +349,91 @@ void DungeonGenerator::countAdj(int x, int y, std::vector<std::pair<int, int>>& 
 	}
 }
 
+void DungeonGenerator::placeDeco()
+{
+	auto& mapDown = *m_mapDown;
+	auto& mapUp = *m_mapUp;
+	int mapW = (int)mapDown.size();
+	int mapH = (int)mapDown[0].size();
 
+	Tile mixedFlags[] = {
+		Tile::REDFLAG, Tile::BLUEFLAG, Tile::GREENFLAG, Tile::YELLOWFLAG
+	};
+
+	Tile TopFontain[] = {
+		Tile::WALL_TOP_FOUNTAIN_1,Tile::WALL_TOP_FOUNTAIN_2,
+		Tile::WALL_TOP_FOUNTAIN_3
+	};
+
+	Tile mixedFloorBone[] = {
+		Tile::FLOOR_1B, Tile::FLOOR_2B, Tile::FLOOR_3B,
+		Tile::FLOOR_4B, Tile::FLOOR_5B, Tile::FLOOR_6B,
+		Tile::FLOOR_7B, Tile::FLOOR_8B
+	};
+
+	//fonction lambda pour pas rajouter une decla
+	auto familyToFlag = [&](int family) -> Tile {
+		switch (family) {
+		case 0: return Tile::BLUEFLAG;    // Slimes
+		case 2: return Tile::GREENFLAG;   // Orcs
+		case 3: return Tile::REDFLAG;     // Imps
+		case 5: return Tile::YELLOWFLAG;  // DarkGuy
+		default: {
+			std::uniform_int_distribution<int> d(0, 3);
+			return mixedFlags[d(*m_rng)];  // mixte
+		}
+		}
+		};
+
+	std::uniform_int_distribution<int> flagChance(0, 7);
+	std::uniform_int_distribution<int> fountainChance(0, 7);
+	std::uniform_int_distribution<int> TopfountainChance(0, 2);
+	std::uniform_int_distribution<int> boneChance(0, 40);
+
+	for (const RoomInfo& room : m_rooms)
+	{
+		if (room.family < 0) continue;//spawn
+
+		Tile flagTile = familyToFlag(room.family);
+
+		int x0 = std::min(mapW - 1, std::max(0, (int)room.rect.x));
+		int x1 = std::min(mapW - 1, (int)(room.rect.x + room.rect.w));
+		int y0 = std::min(mapW - 1, std::max(0, (int)room.rect.y));
+
+		for (int x = x0; x <= x1; x++) {
+
+			if (isWalkable(mapDown[x][y0].type)) {
+				if (boneChance(*m_rng) == 0) {
+					mapDown[x][y0].type = mixedFloorBone[flagChance(*m_rng)]; // flag chance c'es pile entre 0 et 7 et y'a 7 index donc on reutilise
+					continue;
+				}
+			}
+			if (!isWall(mapDown[x][y0].type)) continue;
+			if (flagChance(*m_rng) != 0)      continue;
+			mapDown[x][y0].type = flagTile;
+
+
+		}
+	}
+
+	for (const TunnelInfo& tunnel : m_tunnels) {
+
+		int x0 = std::min(mapW - 1, std::max(0, (int)tunnel.rect.x));
+		int x1 = std::min(mapW - 1, (int)(tunnel.rect.x + tunnel.rect.w));
+		int y0 = std::min(mapW - 1, std::max(1, (int)tunnel.rect.y));
+
+		for (int x = x0; x <= x1; x++) {
+
+			if (!isWall(mapDown[x][y0].type)) continue;
+			if (fountainChance(*m_rng) != 0)  continue;
+
+			mapDown[x][y0].type = tunnel.type == 0  ? Tile::WALL_MID_FOUNTAIN_L : Tile::WALL_MID_FOUNTAIN_W;
+			mapDown[x][y0 + 1].type = tunnel.type == 0  ? Tile::WALL_BOTTOM_FOUNTAIN_L : Tile::WALL_BOTTOM_FOUNTAIN_W;
+			mapDown[x][y0 - 1].type = TopFontain[TopfountainChance(*m_rng)];
+
+
+		}
+
+
+	}
+}

@@ -133,3 +133,7 @@ class Sword2 : public Weapon {
 public:
 	Sword2() : Weapon({ 0, 0, 16, 32 }, "assets/JsonAnimation/Sword2.json") {}
 };
+class LoveSword : public Weapon {
+public:
+	LoveSword() : Weapon({ 0, 0,64, 128}, "assets/JsonAnimation/LoveSword.json") { m_offSetX = -0.6f, m_offSetY = -0.85f; m_range = 100.f; }
+};
