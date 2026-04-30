@@ -7,18 +7,18 @@
 class BlackSlime : public BaseEnemy
 {
 public:
-	BlackSlime() : BaseEnemy({0, 0, 32, 32}, 150.f, 5, "assets/JsonAnimation/BlackSlime.json") {}
+	BlackSlime() : BaseEnemy({ 0, 0, 16, 32 }, 150.f, 5, "assets/JsonAnimation/BlackSlime.json") { m_animator.ApplyScale({ 24,32 }); }
 };
 class GreenSlime : public BaseEnemy
 {
 public:
-	GreenSlime() : BaseEnemy({ 0, 0, 32, 32 }, 150.f, 5, "assets/JsonAnimation/GreenSlime.json") {}
+	GreenSlime() : BaseEnemy({ 0, 0, 32, 32 }, 150.f, 5, "assets/JsonAnimation/GreenSlime.json") { m_animator.ApplyScale({ 24,32 }); }
 };
 
 class BlueZombie : public BaseEnemy
 {
 public:
-	BlueZombie() : BaseEnemy({ 0, 0, 32, 32 }, 150.f, 5, "assets/JsonAnimation/BlueZombie.json") {}
+	BlueZombie() : BaseEnemy({ 0, 0, 32, 32 }, 150.f, 5, "assets/JsonAnimation/BlueZombie.json") { m_animator.ApplyScale({ 64,64 }); }
 };
 class GreenZombie : public BaseEnemy
 {
