@@ -244,8 +244,10 @@ void GameManager::update(float dt)
 		e->update(dt);
 	}
 
-	if (AliveCount < 2) m_state = GameState::CLEAN;
-
+	if (AliveCount < 2) {
+		m_state = GameState::CLEAN;
+		m_soundManager.playSound("PlayerFinishDungeon");
+	}
 	if (m_inventory[m_inventoryIndex])
 		m_inventory[m_inventoryIndex]->update(dt);
 
