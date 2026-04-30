@@ -12,5 +12,5 @@ struct SkillNode {
     std::function<void()> callback;
 };
 
-#define SKILL_COUNT 27
+#define SKILL_COUNT 47
 extern SkillNode SKILLS[];

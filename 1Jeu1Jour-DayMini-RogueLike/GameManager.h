@@ -36,7 +36,7 @@ class BaseEnemy;
 class Player;
 class Item;
 
-enum class GameState { START, MENU, PLAYING, PAUSE, SHOP, CHARACTER_SELECT, SAVE_SELECT };
+enum class GameState { START, MENU, PLAYING, PAUSE, SHOP, CHARACTER_SELECT, SAVE_SELECT, CLEAN };
 
 struct SaveData {
 	bool      valid      = false;
@@ -72,6 +72,7 @@ class GameManager
 	//entity
 	Player* m_player = nullptr;
 	std::vector<Entity*>           m_entities;
+	std::vector<Entity*>           m_entitiesToAdd;
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
 	std::array<Item*, 9>           m_inventory = {};
@@ -86,6 +87,7 @@ class GameManager
 	Animator  m_menuAnimator;
 	int       m_selectedPersoIndex = 8; // le sorcier par ce que il est styler
 	int       m_inventorySize = 3;
+	float m_moneyMult = 1.f;
 
 	bool m_skillUnlocked[SKILL_COUNT] = {};
 	int m_inventoryIndex = 0;
@@ -134,14 +136,14 @@ public:
 	T* createEntity(Args&&... args) {
 		static_assert(std::is_base_of<Entity, T>::value, "T must be derived from Entity");
 		T* entity = new T(std::forward<Args>(args)...);
-		m_entities.push_back(entity);
+		m_entitiesToAdd.push_back(entity);
 		return entity;
 	}
 
 	Player* getPlayer() const { return m_player; }
 	SDL_Renderer* getRenderer() const { return m_renderer; }
 	const Grid* getPathGrid() const { return m_pathGrid; }
-	const std::vector<Entity*>& getEntities() const { return m_entities; }
+	const std::vector<Entity*>& getEntities() const;
 
 	void GotSucces(int id) { m_skillUnlocked[id] = true; }
 
@@ -156,10 +158,13 @@ public:
 		return dist(m_mt);
 	}
 
+	float getMoneyMult()const { return m_moneyMult; }
 
 	void upgradeInventory() { m_inventorySize++; }
 	void upgradeMana() { m_playerMaxMana++; }
-	void upgradeHeal(int _max) { m_playerMaxHealth = _max; }
+	void upgradeHeal() { m_playerMaxHealth++; }
+	void upgradeSpeed() { m_playerSpeed+= 20; }
+	void upgradeMoneyMult() { m_moneyMult += m_moneyMult / 10.f; }
 
 private:
 
