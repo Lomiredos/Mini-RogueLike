@@ -18,7 +18,7 @@ public:
 	void update(float _dt) override;
 	void die();
 	bool isDead() const { return m_isDead; }
-
+	bool isPlayer() const override{ return true; }
 
 
 	friend class IdlePlayerAction;

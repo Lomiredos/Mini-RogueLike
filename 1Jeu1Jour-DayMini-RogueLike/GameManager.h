@@ -60,6 +60,7 @@ class GameManager
 	std::array<Item*, 9>           m_inventory = {};
 
 	int m_inventoryIndex = 0;
+	int m_playerCoins = 0;
 
 	Vector2D m_windowSize;
 	Camera   m_cam;

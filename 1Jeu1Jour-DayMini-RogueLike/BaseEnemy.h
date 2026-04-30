@@ -3,7 +3,7 @@
 #include "AssetsManager.h"
 #include "StateMachine.h"
 #include "PathFinder.h"
-
+#include "Coin.h"
 
 class BaseEnemy : public AliveEntity
 {
@@ -31,7 +31,7 @@ public:
 
 	void render(SDL_Renderer* _renderer, Camera _cam) override;
 	void update(float _dt) override;
-	void die();
+	void die() override;
 
 	float getDetectionRange() const { return m_detectionRange; }
 

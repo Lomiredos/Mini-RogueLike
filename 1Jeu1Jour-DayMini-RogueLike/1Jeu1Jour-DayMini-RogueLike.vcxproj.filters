@@ -129,7 +129,19 @@
     <ClCompile Include="Projectile.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
-    <ClCompile Include="AliveEntity.cpp">
+    <ClCompile Include="Edible.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Grid.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="PathFinder.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Object.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Coin.cpp">
       <Filter>Sources</Filter>
     </ClCompile>
   </ItemGroup>
@@ -207,6 +219,24 @@
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="AliveEntity.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Edible.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemies.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Grid.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="PathFinder.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Object.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Coin.h">
       <Filter>Headers</Filter>
     </ClInclude>
   </ItemGroup>

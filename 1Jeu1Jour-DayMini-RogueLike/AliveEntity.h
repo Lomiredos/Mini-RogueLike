@@ -17,11 +17,14 @@ public:
 		m_whiteTimer    = m_whiteDuration;
 		if (m_hp <= 0) {
 			marqForDelete = true;
+			die();
 		}
 	}
 
 	void heal(int _amout) {
 		m_hp = std::min(m_hp + _amout, m_maxHp);
 	}
+
+	virtual void die() = 0;
 };
 

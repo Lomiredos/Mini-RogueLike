@@ -133,6 +133,7 @@
   <ItemGroup>
     <ClCompile Include="Animator.cpp" />
     <ClCompile Include="AssetsManager.cpp" />
+    <ClCompile Include="Coin.cpp" />
     <ClCompile Include="Edible.cpp" />
     <ClCompile Include="EnemyAction.cpp" />
     <ClCompile Include="EnemyCondition.cpp" />
@@ -145,6 +146,7 @@
     <ClCompile Include="Item.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MapRenderer.cpp" />
+    <ClCompile Include="Object.cpp" />
     <ClCompile Include="PathFinder.cpp" />
     <ClCompile Include="Player.cpp" />
     <ClCompile Include="PlayerAction.cpp" />
@@ -161,6 +163,7 @@
     <ClInclude Include="AliveEntity.h" />
     <ClInclude Include="Animator.h" />
     <ClInclude Include="AssetsManager.h" />
+    <ClInclude Include="Coin.h" />
     <ClInclude Include="Condition.h" />
     <ClInclude Include="Edible.h" />
     <ClInclude Include="Enemies.h" />
@@ -174,6 +177,7 @@
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="Item.h" />
     <ClInclude Include="MapRenderer.h" />
+    <ClInclude Include="Object.h" />
     <ClInclude Include="PathFinder.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="PlayerAction.h" />
