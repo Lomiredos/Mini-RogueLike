@@ -22,18 +22,11 @@ void Coin::render(SDL_Renderer* _renderer, Camera _cam)
 	screenRect.x -= _cam.x;
 	screenRect.y -= _cam.y;
 
+
+
 	SDL_RendererFlip flip = (getVelocityX() < 0 ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 	GetAnimator().draw(_renderer, m_texture->getTexture(), screenRect, m_rotation, m_rotationCenter, flip);
 
-	/*if (m_whiteTimer > 0.f) {
-		float intensity = sinf(3.14159f * (1.f - m_whiteTimer / m_whiteDuration));
-		Uint8 col = (Uint8)(255 * intensity);
-		SDL_SetTextureColorMod(m_texture->getTexture(), col, 0, 0);
-		SDL_SetTextureBlendMode(m_texture->getTexture(), SDL_BLENDMODE_MUL);
-		m_animator.draw(_renderer, m_texture->getTexture(), screenRect, m_rotation, m_rotationCenter, flip);
-		SDL_SetTextureBlendMode(m_texture->getTexture(), SDL_BLENDMODE_BLEND);
-		SDL_SetTextureColorMod(m_texture->getTexture(), 255, 255, 255);
-	}*/
-	Vector2D pos = getPosition();
-	drawCircle(_renderer, pos.x, pos.y, 10);
+	drawCircle(_renderer, screenRect.x, screenRect.y, 20);
+
 }
