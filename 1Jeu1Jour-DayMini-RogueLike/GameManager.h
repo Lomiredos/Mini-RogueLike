@@ -16,6 +16,8 @@
 #include "PersoType.h"
 #include "Animator.h"
 
+#include "Tree.h"
+
 struct Clock
 {
 	uint32_t last_tick_time = 0;
@@ -44,6 +46,7 @@ struct SaveData {
 	float     speed      = 300.f;
 	int       coins      = 0;
 	std::array<std::string, 9> inventory = {};
+	bool skillUnlocked[SKILL_COUNT] = {};
 };
 
 class GameManager
@@ -60,18 +63,21 @@ class GameManager
 	SoundManager& m_soundManager = SoundManager::getInstance();
 	AssetsManager& m_assetsManager = AssetsManager::getInstance();
 
-
+	//Gene & path
 	DungeonGenerator m_dungeonGenerator;
 	MapRenderer      m_mapRenderer;
 	Grid*            m_pathGrid = nullptr;
 
 
+	//entity
 	Player* m_player = nullptr;
 	std::vector<Entity*>           m_entities;
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
 	std::array<Item*, 9>           m_inventory = {};
 
+
+	//data player
 	int       m_playerMaxHealth = 5;
 	int       m_playerMaxMana   = 10;
 	int       m_playerCoins     = 0;
@@ -79,12 +85,16 @@ class GameManager
 	PersoType m_playerPerso        = PersoType::WIZARD_M;
 	Animator  m_menuAnimator;
 	int       m_selectedPersoIndex = 8; // le sorcier par ce que il est styler
+	int       m_inventorySize = 3;
 
+	bool m_skillUnlocked[SKILL_COUNT] = {};
 	int m_inventoryIndex = 0;
 
+	//save
 	int                    m_currentSaveSlot = -1;
 	bool                   m_pendingLoad     = false;
-	std::array<SaveData, 3> m_saves          = {};
+	std::array<SaveData, 3>m_saves          = {};
+
 
 	Vector2D m_windowSize;
 	Camera   m_cam;
@@ -98,9 +108,13 @@ class GameManager
 	bool m_drawDebug  = false;
 	int  m_dragIndex  = -1;
 
-	bool addItemToInventory(Item* item);
+	Vector2D m_shopOffset = { 0, 0 };
+	Vector2D m_prevMousePos = { 0, 0 };
+	float m_shopZoom = 1.0f;
 
-	int getSlotAt(Vector2D mousePos);
+
+
+
 
 public:
 
@@ -129,6 +143,8 @@ public:
 	const Grid* getPathGrid() const { return m_pathGrid; }
 	const std::vector<Entity*>& getEntities() const { return m_entities; }
 
+	void GotSucces(int id) { m_skillUnlocked[id] = true; }
+
 	void addCoin(int _amout) { m_playerCoins += _amout; }
 	
 	int getRandomNumber(int _min, int _max) {
@@ -140,6 +156,10 @@ public:
 		return dist(m_mt);
 	}
 
+
+	void upgradeInventory() { m_inventorySize++; }
+	void upgradeMana() { m_playerMaxMana++; }
+	void upgradeHeal() { m_playerMaxHealth++; }
 
 private:
 
@@ -162,4 +182,10 @@ private:
 	bool hasAnySave() const;
 	static std::string saveFilePath(int slot);
 	Item* createItemFromName(const std::string& name);
+
+	bool addItemToInventory(Item* item);
+
+	int getSlotAt(Vector2D mousePos);
+
+	void ApplySkillsEffect();
 };

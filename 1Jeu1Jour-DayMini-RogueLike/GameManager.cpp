@@ -23,8 +23,11 @@ std::mt19937 GameManager::m_mt;
 
 bool GameManager::addItemToInventory(Item* item)
 {
+	int count = 0;
 	for (Item*& slot : m_inventory) {
+		if (count == m_inventorySize) return false;
 		if (!slot) { item->isEquipped = true; slot = item; return true; }
+		count++;
 	}
 	return false;
 }
@@ -32,14 +35,23 @@ bool GameManager::addItemToInventory(Item* item)
 int GameManager::getSlotAt(Vector2D mousePos)
 {
 	const int slotSize = 64, slotInter = 16, startY = 772, screenW = 880;
-	const int startX = (screenW - (9 * slotSize + 8 * slotInter)) / 2;
-	for (int i = 0; i < 9; i++) {
+	const int startX = (screenW - (m_inventorySize * slotSize + 8 * slotInter)) / 2;
+	for (int i = 0; i < m_inventorySize; i++) {
 		SDL_FRect slot = { (float)(startX + i * (slotSize + slotInter)), (float)startY, (float)slotSize, (float)slotSize };
 		if (mousePos.x >= slot.x && mousePos.x < slot.x + slot.w &&
 			mousePos.y >= slot.y && mousePos.y < slot.y + slot.h)
 			return i;
 	}
 	return -1;
+}
+
+void GameManager::ApplySkillsEffect()
+{
+	for (int i = 0; i < SKILL_COUNT; i++) {
+		if (m_skillUnlocked[i]) {
+			SKILLS[i].callback();
+		}
+	}
 }
 
 
@@ -83,7 +95,7 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	m_soundManager.playMusic("music");
 	m_soundManager.setMusicVolume(1);
 
-	//load fu tileSet
+	//load du tileSet
 	m_assetsManager.getTexture(m_renderer, "TileSet", "assets/TileSet.png");
 
 	//animateur du menu
@@ -114,6 +126,9 @@ void GameManager::run()
 
 void GameManager::clean()
 {
+
+	saveGame(m_currentSaveSlot);
+
 	for (Entity* e : m_entities) delete e;
 	m_entities.clear();
 
@@ -161,7 +176,7 @@ void GameManager::update(float dt)
 
 	for (Entity* e : m_entities) {
 
-	
+
 		if (!e->isPerforant())
 		{
 			SDL_FRect r = e->getRect();
@@ -187,7 +202,7 @@ void GameManager::update(float dt)
 						float push = (r.y < tileY) ? -overlapY : overlapY;
 						e->setPosition({ r.x, r.y + push }, 0, 0);
 					}
-					r = e->getRect(); 
+					r = e->getRect();
 				}
 			}
 		}
@@ -232,6 +247,85 @@ void GameManager::render()
 	SDL_RenderClear(m_renderer);
 
 	SDL_Color white = { 255, 255, 255, 255 };
+
+
+	if (m_state == GameState::SHOP) {
+		//connections
+		SDL_SetRenderDrawColor(m_renderer, 80, 80, 80, 255);
+		for (int i = 0; i < SKILL_COUNT; i++) {
+			if (SKILLS[i].requires.size() == 0) continue;
+			for (int reqId : SKILLS[i].requires) {
+				for (int k = 0; k < SKILL_COUNT; k++) {
+					if (SKILLS[k].id != reqId) continue;
+					int x1 = (int)(450 + SKILLS[i].worldPos.x * m_shopZoom + m_shopOffset.x);
+					int y1 = (int)(450 + SKILLS[i].worldPos.y * m_shopZoom + m_shopOffset.y);
+					int x2 = (int)(450 + SKILLS[k].worldPos.x * m_shopZoom + m_shopOffset.x);
+					int y2 = (int)(450 + SKILLS[k].worldPos.y * m_shopZoom + m_shopOffset.y);
+					SDL_RenderDrawLine(m_renderer, x1, y1, x2, y2);
+					break;
+				}
+			}
+		}
+
+		// Skills
+		for (int i = 0; i < SKILL_COUNT; i++) {
+			const SkillNode& s = SKILLS[i];
+			bool unlocked = m_skillUnlocked[s.id];
+			bool prereqOk = true;
+			for (int req : s.requires)
+				if (!m_skillUnlocked[req]) { prereqOk = false; break; }
+
+			bool canAfford = m_playerCoins >= s.cost;
+
+			float nodeSize = 150 * m_shopZoom;
+			SDL_Rect r = {
+				(int)(450 + s.worldPos.x * m_shopZoom - nodeSize / 2 + m_shopOffset.x),
+				(int)(450 + s.worldPos.y * m_shopZoom - nodeSize / 2 + m_shopOffset.y),
+				(int)nodeSize, (int)nodeSize
+			};
+
+			if (unlocked)
+				SDL_SetRenderDrawColor(m_renderer, 60, 180, 80, 255);   // vert
+			else if (prereqOk && canAfford)
+				SDL_SetRenderDrawColor(m_renderer, 200, 160, 30, 255);  // jaun
+			else
+				SDL_SetRenderDrawColor(m_renderer, 60, 60, 60, 255);    // gris
+
+			SDL_RenderFillRect(m_renderer, &r);
+
+			int cx = r.x + (int)(nodeSize / 2);
+			int cy = r.y + (int)(nodeSize / 2);
+
+			char costBuf[16];
+			std::snprintf(costBuf, sizeof(costBuf), "%d$", s.cost);
+
+			int tw, th;
+			bool showName = TTF_SizeText(m_fontSmall, s.name, &tw, &th) == 0 && tw <= (int)nodeSize;
+			bool showCost = !unlocked && TTF_SizeText(m_fontSmall, costBuf, &tw, &th) == 0 && tw <= (int)nodeSize;
+
+			if (showName && showCost) {
+				renderText(s.name, cx, cy - 30, white, m_fontSmall, true);
+				renderText(costBuf, cx, cy + 30, white, m_fontSmall, true);
+			}
+			else if (showName) {
+				renderText(s.name, cx, cy - th / 2, white, m_fontSmall, true);
+			}
+			else if (showCost) {
+				renderText(costBuf, cx, cy - th / 2, white, m_fontSmall, true);
+			}
+		}
+
+		// UI fixe
+		renderText("SHOP", 450, 40, white, m_font, true);
+		char moneyBuf[32];
+		std::snprintf(moneyBuf, sizeof(moneyBuf), "Money: %d", m_playerCoins);
+
+		SDL_Color yellow = { 255, 255, 0, 255 };
+		renderText(moneyBuf, 20, 60, yellow, m_fontSmall, false);
+		renderText("ECHAP pour reprendre", 450, 865, white, m_fontSmall, true);
+	}
+
+
 
 
 
@@ -287,17 +381,17 @@ void GameManager::render()
 		//stats
 		float statsX = m_windowSize.x * 2.f / 3.f + 30.f;
 		float statsY = m_windowSize.y * 0.30f;
-		float lineH  = m_windowSize.y * 0.07f;
+		float lineH = m_windowSize.y * 0.07f;
 
 		char buf[64];
 		snprintf(buf, sizeof(buf), "HP    : %d", m_playerMaxHealth);
-		renderText(buf, (int)statsX, (int)(statsY),           white, m_fontSmall);
+		renderText(buf, (int)statsX, (int)(statsY), white, m_fontSmall);
 		snprintf(buf, sizeof(buf), "Mana  : %d", m_playerMaxMana);
-		renderText(buf, (int)statsX, (int)(statsY + lineH),   white, m_fontSmall);
+		renderText(buf, (int)statsX, (int)(statsY + lineH), white, m_fontSmall);
 		snprintf(buf, sizeof(buf), "Speed : %.0f", m_playerSpeed);
-		renderText(buf, (int)statsX, (int)(statsY + lineH*2), white, m_fontSmall);
+		renderText(buf, (int)statsX, (int)(statsY + lineH * 2), white, m_fontSmall);
 		snprintf(buf, sizeof(buf), "Coins : %d", m_playerCoins);
-		renderText(buf, (int)statsX, (int)(statsY + lineH*3), white, m_fontSmall);
+		renderText(buf, (int)statsX, (int)(statsY + lineH * 3), white, m_fontSmall);
 
 		SDL_RenderPresent(m_renderer);
 		return;
@@ -305,12 +399,12 @@ void GameManager::render()
 
 	if (m_state == GameState::CHARACTER_SELECT) {
 		const int persoCount = 10;
-		PersoType cur  = (PersoType)(m_selectedPersoIndex);
+		PersoType cur = (PersoType)(m_selectedPersoIndex);
 		PersoType prev = (PersoType)((m_selectedPersoIndex + persoCount - 1) % persoCount);
 		PersoType next = (PersoType)((m_selectedPersoIndex + 1) % persoCount);
 
 		SDL_Texture* tileSet = m_assetsManager.getTexture("TileSet")->getTexture();
-		SDL_FPoint noCenter  = { 0.f, 0.f };
+		SDL_FPoint noCenter = { 0.f, 0.f };
 
 		// tbn choisir
 		float btnW = 240.f, btnH = 70.f;
@@ -335,9 +429,9 @@ void GameManager::render()
 
 		// autre 
 		float sW = 64.f, sH = 128.f;
-		float leftCX  = cx - 180.f;
+		float leftCX = cx - 180.f;
 		float rightCX = cx + 180.f;
-		SDL_FRect leftDst  = { leftCX  - sW / 2.f, cy - sH / 2.f, sW, sH };
+		SDL_FRect leftDst = { leftCX - sW / 2.f, cy - sH / 2.f, sW, sH };
 		SDL_FRect rightDst = { rightCX - sW / 2.f, cy - sH / 2.f, sW, sH };
 
 		SDL_Rect srcPrev = getRectFromType(prev);
@@ -375,7 +469,8 @@ void GameManager::render()
 				SDL_SetRenderDrawColor(m_renderer, 200, 0, 0, 255);
 				SDL_RenderFillRectF(m_renderer, &xBtn);
 				renderText("X", (int)(xBtn.x + xBtnSize / 2.f), (int)(xBtn.y + xBtnSize / 2.f), white, m_fontSmall, true);
-			} else {
+			}
+			else {
 				SDL_SetRenderDrawColor(m_renderer, 80, 80, 80, 255);
 				SDL_RenderFillRectF(m_renderer, &btn);
 				char buf[16];
@@ -396,54 +491,56 @@ void GameManager::render()
 	}
 
 
+	if (m_state == GameState::PLAYING || m_state == GameState::PAUSE) {
 
 
-	m_mapRenderer.drawFloor(m_mapDown, m_cam, m_renderer);
+		m_mapRenderer.drawFloor(m_mapDown, m_cam, m_renderer);
 
-	for (Entity* e : m_entities)
-		e->render(m_renderer, m_cam);
+		for (Entity* e : m_entities)
+			e->render(m_renderer, m_cam);
 
-	if (m_inventory[m_inventoryIndex] && m_inventory[m_inventoryIndex]->isWeapon())
-		m_inventory[m_inventoryIndex]->render(m_renderer, m_cam);
-
-	if (m_drawDebug)
-	{
-		// hitboxs
-		SDL_SetRenderDrawColor(m_renderer, 0, 255, 0, 255);
-		for (Entity* e : m_entities) {
-			SDL_FRect r = e->getRect();
-			r.x -= m_cam.x; r.y -= m_cam.y;
-			SDL_RenderDrawRectF(m_renderer, &r);
-		}
-
-		// range
 		if (m_inventory[m_inventoryIndex] && m_inventory[m_inventoryIndex]->isWeapon())
+			m_inventory[m_inventoryIndex]->render(m_renderer, m_cam);
+
+		if (m_drawDebug)
 		{
-			Vector2D playerPos = m_player->getPosition();
-			Vector2D playerScr = { playerPos.x - m_cam.x, playerPos.y - m_cam.y };
-			Vector2D mousePos = InputManager::getInstance().getMousePos();
-			Vector2D dir = { playerScr.x - mousePos.x, playerScr.y - mousePos.y };
-			float weaponAngle = atan2f(dir.y, dir.x) * (180.f / 3.14159f) - 180;
-			float range = static_cast<Weapon*>(m_inventory[m_inventoryIndex])->getRange();
+			// hitboxs
+			SDL_SetRenderDrawColor(m_renderer, 0, 255, 0, 255);
+			for (Entity* e : m_entities) {
+				SDL_FRect r = e->getRect();
+				r.x -= m_cam.x; r.y -= m_cam.y;
+				SDL_RenderDrawRectF(m_renderer, &r);
+			}
 
-			SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
-			drawCircle(m_renderer, (int)playerScr.x, (int)playerScr.y, (int)range);
+			// range
+			if (m_inventory[m_inventoryIndex] && m_inventory[m_inventoryIndex]->isWeapon())
+			{
+				Vector2D playerPos = m_player->getPosition();
+				Vector2D playerScr = { playerPos.x - m_cam.x, playerPos.y - m_cam.y };
+				Vector2D mousePos = InputManager::getInstance().getMousePos();
+				Vector2D dir = { playerScr.x - mousePos.x, playerScr.y - mousePos.y };
+				float weaponAngle = atan2f(dir.y, dir.x) * (180.f / 3.14159f) - 180;
+				float range = static_cast<Weapon*>(m_inventory[m_inventoryIndex])->getRange();
 
-			float a1 = (weaponAngle + 36.f) * 3.14159f / 180.f;
-			float a2 = (weaponAngle - 36.f) * 3.14159f / 180.f;
-			SDL_RenderDrawLine(m_renderer,
-				(int)playerScr.x, (int)playerScr.y,
-				(int)(playerScr.x + cosf(a1) * range), (int)(playerScr.y + sinf(a1) * range));
-			SDL_RenderDrawLine(m_renderer,
-				(int)playerScr.x, (int)playerScr.y,
-				(int)(playerScr.x + cosf(a2) * range), (int)(playerScr.y + sinf(a2) * range));
+				SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
+				drawCircle(m_renderer, (int)playerScr.x, (int)playerScr.y, (int)range);
+
+				float a1 = (weaponAngle + 36.f) * 3.14159f / 180.f;
+				float a2 = (weaponAngle - 36.f) * 3.14159f / 180.f;
+				SDL_RenderDrawLine(m_renderer,
+					(int)playerScr.x, (int)playerScr.y,
+					(int)(playerScr.x + cosf(a1) * range), (int)(playerScr.y + sinf(a1) * range));
+				SDL_RenderDrawLine(m_renderer,
+					(int)playerScr.x, (int)playerScr.y,
+					(int)(playerScr.x + cosf(a2) * range), (int)(playerScr.y + sinf(a2) * range));
+			}
 		}
+
+		m_mapRenderer.drawWalls(m_mapUp, m_cam, m_renderer);
+
+
+		DrawUi();
 	}
-
-	m_mapRenderer.drawWalls(m_mapUp, m_cam, m_renderer);
-
-
-	DrawUi();
 
 
 
@@ -497,11 +594,13 @@ void GameManager::handleInput()
 		m_player->setVelocity(Vector2D((float)velx, (float)vely).Normalized());
 	}
 
-	if (m_inputManager.getMouseDelta() != 0) {
-		m_inventoryIndex -= m_inputManager.getMouseDelta();
-		m_inputManager.setMouseDelta(0);
-		m_inventoryIndex %= 9; // bornage
-		if (m_inventoryIndex < 0) m_inventoryIndex = 8; //same
+	if (m_state == GameState::PLAYING) {
+		if (m_inputManager.getMouseDelta() != 0) {
+			m_inventoryIndex -= m_inputManager.getMouseDelta();
+			m_inputManager.setMouseDelta(0);
+			m_inventoryIndex %= m_inventorySize; // bornage
+			if (m_inventoryIndex < 0) m_inventoryIndex = m_inventorySize - 1; //same
+		}
 	}
 
 	if (m_inputManager.IsMouseDown(1) && m_state == GameState::PLAYING) {
@@ -590,9 +689,9 @@ void GameManager::handleInput()
 			float cy = m_windowSize.y / 2.f - 20.f;
 			float sW = 64.f, sH = 128.f;
 
-			SDL_FRect leftDst  = { cx - 180.f - sW / 2.f, cy - sH / 2.f, sW, sH };
+			SDL_FRect leftDst = { cx - 180.f - sW / 2.f, cy - sH / 2.f, sW, sH };
 			SDL_FRect rightDst = { cx + 180.f - sW / 2.f, cy - sH / 2.f, sW, sH };
-			SDL_FRect choisir  = { m_windowSize.x / 2.f - 120.f, 30.f, 240.f, 70.f };
+			SDL_FRect choisir = { m_windowSize.x / 2.f - 120.f, 30.f, 240.f, 70.f };
 
 			if (mouseInRect(leftDst)) {
 				m_selectedPersoIndex = (m_selectedPersoIndex + persoCount - 1) % persoCount;
@@ -606,8 +705,8 @@ void GameManager::handleInput()
 				m_playerPerso = (PersoType)m_selectedPersoIndex;
 				PersoStats s = getPersoStats(m_playerPerso);
 				m_playerMaxHealth = s.health;
-				m_playerMaxMana   = s.mana;
-				m_playerSpeed     = s.speed;
+				m_playerMaxMana = s.mana;
+				m_playerSpeed = s.speed;
 				loadMenuAnimator(m_playerPerso);
 				launchGame();
 				if (m_currentSaveSlot >= 0) saveGame(m_currentSaveSlot);
@@ -618,7 +717,7 @@ void GameManager::handleInput()
 	}
 
 	if (m_inputManager.IsMouseDown(1) && m_state == GameState::PAUSE) {
-		SDL_FRect resume = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
+		SDL_FRect resume = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,    300, 120 };
 		SDL_FRect leave = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
 		if (mouseInRect(resume)) m_state = GameState::PLAYING;
 		if (mouseInRect(leave)) {
@@ -635,8 +734,8 @@ void GameManager::handleInput()
 		if (m_inputManager.IsMouseDown(1)) {
 			for (int i = 0; i < 3; i++) {
 				float y = startY + i * (btnH + gap);
-				SDL_FRect btn   = { cx - btnW / 2.f, y, btnW, btnH };
-				SDL_FRect xBtn  = { cx + btnW / 2.f + gap, y + (btnH - xBtnSize) / 2.f, xBtnSize, xBtnSize };
+				SDL_FRect btn = { cx - btnW / 2.f, y, btnW, btnH };
+				SDL_FRect xBtn = { cx + btnW / 2.f + gap, y + (btnH - xBtnSize) / 2.f, xBtnSize, xBtnSize };
 
 				if (m_saves[i].valid && mouseInRect(xBtn)) {
 					deleteSave(i);
@@ -647,17 +746,22 @@ void GameManager::handleInput()
 						//stats du perso
 						const SaveData& s = m_saves[i];
 						m_currentSaveSlot = i;
-						m_pendingLoad     = true;
-						m_playerPerso     = (PersoType)s.persoIndex;
+						m_pendingLoad = true;
+						m_playerPerso = (PersoType)s.persoIndex;
 						m_playerMaxHealth = s.maxHp;
-						m_playerMaxMana   = s.maxMana;
-						m_playerSpeed     = s.speed;
-						m_playerCoins     = s.coins;
+						m_playerMaxMana = s.maxMana;
+						m_playerSpeed = s.speed;
+						m_playerCoins = s.coins;
+						for (int i = 0; i < SKILL_COUNT; i++) {
+							m_skillUnlocked[i] = s.skillUnlocked[i];
+						}
 						loadMenuAnimator(m_playerPerso);
+						ApplySkillsEffect();
 						m_state = GameState::MENU;
-					} else {
-						m_currentSaveSlot    = i;
-						m_pendingLoad        = false;
+					}
+					else {
+						m_currentSaveSlot = i;
+						m_pendingLoad = false;
 						m_selectedPersoIndex = (int)m_playerPerso;
 						m_state = GameState::CHARACTER_SELECT;
 					}
@@ -671,6 +775,59 @@ void GameManager::handleInput()
 		}
 
 		if (m_inputManager.IsKeyDown(SDLK_ESCAPE)) m_state = GameState::START;
+	}
+
+
+	if (m_state == GameState::SHOP) {
+
+
+		if (m_inputManager.IsKeyDown(SDLK_ESCAPE)) {
+			m_state = GameState::MENU;
+			return;
+		}
+
+		Vector2D mouse = m_inputManager.getMousePos();
+		if (m_inputManager.IsMouseHeld(3)) {
+			m_shopOffset.x += mouse.x - m_prevMousePos.x;
+			m_shopOffset.y += mouse.y - m_prevMousePos.y;
+		}
+		int wheel = m_inputManager.getMouseDelta(); // pour le zoom de l'arbre
+		if (wheel != 0) {
+			float oldZoom = m_shopZoom;
+			m_shopZoom *= (wheel > 0) ? 1.1f : 0.9f;
+			if (m_shopZoom < 0.3f) m_shopZoom = 0.3f;
+			if (m_shopZoom > 3.0f) m_shopZoom = 3.0f;
+			m_inputManager.setMouseDelta(0);
+
+			// on zoom vers la souris
+			m_shopOffset.x = mouse.x - 450 - (mouse.x - 450 - m_shopOffset.x) * (m_shopZoom / oldZoom);
+			m_shopOffset.y = mouse.y - 450 - (mouse.y - 450 - m_shopOffset.y) * (m_shopZoom / oldZoom);
+		}
+		m_prevMousePos = mouse;
+
+	}
+
+	if (m_inputManager.IsMouseDown(1) && m_state == GameState::SHOP) {
+		Vector2D mouse = m_inputManager.getMousePos();
+		for (int i = 0; i < SKILL_COUNT; i++) {
+			const SkillNode& s = SKILLS[i];
+			if (m_skillUnlocked[s.id]) continue;
+			bool prereqOk = true;
+			for (int req : s.requires)
+				if (!m_skillUnlocked[req]) { prereqOk = false; break; }
+			if (!prereqOk) continue;
+			if (m_playerCoins < s.cost) continue;
+
+			float ns = 150 * m_shopZoom;
+			float sx = 450 + s.worldPos.x * m_shopZoom - ns / 2 + m_shopOffset.x;
+			float sy = 450 + s.worldPos.y * m_shopZoom - ns / 2 + m_shopOffset.y;
+			if (mouse.x >= sx && mouse.x <= sx + ns && mouse.y >= sy && mouse.y <= sy + ns) {
+				m_playerCoins -= s.cost;
+				m_skillUnlocked[s.id] = true;
+				if (s.callback) s.callback();
+				break;
+			}
+		}
 	}
 
 
@@ -720,7 +877,7 @@ void GameManager::launchGame(bool _addDefaultItems)
 	m_player = nullptr;
 
 	for (Item* item : m_inventory) delete item;
-	m_inventory    = {};
+	m_inventory = {};
 	m_inventoryIndex = 0;
 
 	delete m_pathGrid;
@@ -784,9 +941,9 @@ void GameManager::launchGame(bool _addDefaultItems)
 		}
 	}
 
-
 	if (_addDefaultItems) {
 		addItemToInventory(new LoveSword());
+
 		addItemToInventory(new RedStaff());
 		addItemToInventory(new Bow());
 
@@ -815,16 +972,16 @@ SDL_Rect GameManager::getRectFromType(PersoType type)
 
 	int frameId = 0;
 	switch (type) {
-		case PersoType::BLONDE_GIRL:   frameId = 8;   break;
-		case PersoType::BLONDE_GUY:    frameId = 40;  break;
-		case PersoType::BLUE_LIZARD:   frameId = 200; break;
-		case PersoType::GREEN_LIZARD:  frameId = 232; break;
-		case PersoType::ORANGE_GUY:    frameId = 296; break;
-		case PersoType::ORANGE_KNIGHT: frameId = 104; break;
-		case PersoType::PINK_KNIGHT:   frameId = 72;  break;
-		case PersoType::WIZARD_F:      frameId = 136; break;
-		case PersoType::WIZARD_M:      frameId = 168; break;
-		case PersoType::YELLOW_GUY:    frameId = 264; break;
+	case PersoType::BLONDE_GIRL:   frameId = 8;   break;
+	case PersoType::BLONDE_GUY:    frameId = 40;  break;
+	case PersoType::BLUE_LIZARD:   frameId = 200; break;
+	case PersoType::GREEN_LIZARD:  frameId = 232; break;
+	case PersoType::ORANGE_GUY:    frameId = 296; break;
+	case PersoType::ORANGE_KNIGHT: frameId = 104; break;
+	case PersoType::PINK_KNIGHT:   frameId = 72;  break;
+	case PersoType::WIZARD_F:      frameId = 136; break;
+	case PersoType::WIZARD_M:      frameId = 168; break;
+	case PersoType::YELLOW_GUY:    frameId = 264; break;
 	}
 	return { (frameId % cols) * frameW, (frameId / cols) * frameH, frameW, frameH };
 }
@@ -936,8 +1093,8 @@ void GameManager::DrawUi()
 	//Health & mana
 	int mana = m_player->getMana(), maxMana = m_player->getMaxMana();
 	int hp = m_player->getHp(), maxHp = m_player->getMaxHp();
-	float manaMulti = (float) mana / maxMana;
-	float hpMulti = (float) hp /maxHp;
+	float manaMulti = (float)mana / maxMana;
+	float hpMulti = (float)hp / maxHp;
 
 
 	//on est pas des sagoin
@@ -958,6 +1115,8 @@ void GameManager::DrawUi()
 	SDL_Rect LifeRect = { startX, startY, barWidth, barHeight };
 	for (int t = 0; t < 3; t++) // y'en a trois pour qu'on vois bien sinon c'est tt petit
 	{
+		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
+
 		SDL_Rect border = { LifeRect.x - t, LifeRect.y - t, LifeRect.w + t * 2, LifeRect.h + t * 2 };
 		SDL_RenderDrawRect(m_renderer, &border);
 	}
@@ -969,6 +1128,8 @@ void GameManager::DrawUi()
 	SDL_Rect ManaRect = { startX , startY + barHeight + barInter, barWidth, barHeight };
 	for (int t = 0; t < 3; t++) // y'en a trois pour qu'on vois bien sinon c'est tt petit
 	{
+		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
+
 		SDL_Rect border = { ManaRect.x - t, ManaRect.y - t, ManaRect.w + t * 2, ManaRect.h + t * 2 };
 		SDL_RenderDrawRect(m_renderer, &border);
 	}
@@ -979,7 +1140,7 @@ void GameManager::DrawUi()
 		int slotSize = 64;
 		int slotInter = 16;
 		int startY = 772;
-		int maxSize = 9;
+		int maxSize = m_inventorySize;
 
 		int screenW = 880, screenH = 880;
 
@@ -1007,7 +1168,6 @@ void GameManager::DrawUi()
 			}
 			else
 			{
-
 				SDL_SetRenderDrawColor(m_renderer, 120, 120, 120, 220);
 				SDL_RenderDrawRectF(m_renderer, &slot);
 			}
@@ -1071,10 +1231,10 @@ void GameManager::saveGame(int slot)
 
 	json j;
 	j["persoIndex"] = (int)m_playerPerso;
-	j["maxHp"]      = m_playerMaxHealth;
-	j["maxMana"]    = m_playerMaxMana;
-	j["speed"]      = m_playerSpeed;
-	j["coins"]      = m_playerCoins;
+	j["maxHp"] = m_playerMaxHealth;
+	j["maxMana"] = m_playerMaxMana;
+	j["speed"] = m_playerSpeed;
+	j["coins"] = m_playerCoins;
 
 	json inv = json::array();
 	for (int i = 0; i < 9; i++) {
@@ -1082,17 +1242,17 @@ void GameManager::saveGame(int slot)
 		else                inv.push_back(nullptr);
 	}
 	j["inventory"] = inv;
-
+	j["Skill"] = m_skillUnlocked;
 	std::ofstream f(saveFilePath(slot));
 	f << j.dump(2);
 
 	//cache
-	m_saves[slot].valid      = true;
+	m_saves[slot].valid = true;
 	m_saves[slot].persoIndex = (int)m_playerPerso;
-	m_saves[slot].maxHp      = m_playerMaxHealth;
-	m_saves[slot].maxMana    = m_playerMaxMana;
-	m_saves[slot].speed      = m_playerSpeed;
-	m_saves[slot].coins      = m_playerCoins;
+	m_saves[slot].maxHp = m_playerMaxHealth;
+	m_saves[slot].maxMana = m_playerMaxMana;
+	m_saves[slot].speed = m_playerSpeed;
+	m_saves[slot].coins = m_playerCoins;
 	for (int i = 0; i < 9; i++)
 		m_saves[slot].inventory[i] = m_inventory[i] ? m_inventory[i]->typeName() : "";
 }
@@ -1102,11 +1262,14 @@ void GameManager::loadSave(int slot)
 	if (slot < 0 || slot >= 3 || !m_saves[slot].valid) return;
 
 	const SaveData& s = m_saves[slot];
-	m_playerPerso     = (PersoType)s.persoIndex;
+	m_playerPerso = (PersoType)s.persoIndex;
 	m_playerMaxHealth = s.maxHp;
-	m_playerMaxMana   = s.maxMana;
-	m_playerSpeed     = s.speed;
-	m_playerCoins     = s.coins;
+	m_playerMaxMana = s.maxMana;
+	m_playerSpeed = s.speed;
+	m_playerCoins = s.coins;
+	for (int i = 0; i < SKILL_COUNT; i++) {
+		m_skillUnlocked[i] = s.skillUnlocked[i];
+	}
 	loadMenuAnimator(m_playerPerso);
 
 	launchGame(false);
@@ -1135,14 +1298,19 @@ void GameManager::loadAllSaves()
 		try {
 			json j = json::parse(f);
 			m_saves[i].persoIndex = j["persoIndex"].get<int>();
-			m_saves[i].maxHp      = j["maxHp"].get<int>();
-			m_saves[i].maxMana    = j["maxMana"].get<int>();
-			m_saves[i].speed      = j["speed"].get<float>();
-			m_saves[i].coins      = j["coins"].get<int>();
+			m_saves[i].maxHp = j["maxHp"].get<int>();
+			m_saves[i].maxMana = j["maxMana"].get<int>();
+			m_saves[i].speed = j["speed"].get<float>();
+			m_saves[i].coins = j["coins"].get<int>();
 			for (int k = 0; k < 9; k++) {
 				auto& entry = j["inventory"][k];
 				m_saves[i].inventory[k] = entry.is_null() ? "" : entry.get<std::string>();
 			}
-		} catch (...) {} //json corrompu
+			for (int k = 0; k < SKILL_COUNT; k++) {
+				m_saves[i].skillUnlocked[k] = j["Skill"][k];
+			}
+
+		}
+		catch (...) {} //json corrompu
 	}
 }
