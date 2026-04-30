@@ -146,6 +146,11 @@ void GameManager::clean()
 	SDL_Quit();
 }
 
+const std::vector<Entity*>& GameManager::getEntities() const
+{
+	return m_entities;
+}
+
 void GameManager::update(float dt)
 {
 
@@ -158,6 +163,12 @@ void GameManager::update(float dt)
 	}
 
 	if (m_state == GameState::START || m_state == GameState::MENU || m_state == GameState::PAUSE || m_state == GameState::SHOP || m_state == GameState::CHARACTER_SELECT || m_state == GameState::SAVE_SELECT) return;
+
+
+	for (Entity* e : m_entitiesToAdd) {
+		m_entities.push_back(e);
+	}
+	m_entitiesToAdd.clear();
 
 
 	m_entities.erase(std::remove_if(m_entities.begin(), m_entities.end(), [](Entity* e) {
@@ -175,8 +186,10 @@ void GameManager::update(float dt)
 	int mapW = (int)m_mapDown.size();
 	int mapH = mapW > 0 ? (int)m_mapDown[0].size() : 0;
 
+	int AliveCount = 0;
 	for (Entity* e : m_entities) {
 
+		if (e->isAlive()) AliveCount++;
 
 		if (!e->isPerforant())
 		{
@@ -208,6 +221,7 @@ void GameManager::update(float dt)
 			}
 		}
 
+
 		if (e->isProjectile() && e->isPerforant()) {
 			Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
 			int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32);
@@ -229,6 +243,8 @@ void GameManager::update(float dt)
 
 		e->update(dt);
 	}
+
+	if (AliveCount < 2) m_state = GameState::CLEAN;
 
 	if (m_inventory[m_inventoryIndex])
 		m_inventory[m_inventoryIndex]->update(dt);
@@ -325,10 +341,6 @@ void GameManager::render()
 		renderText(moneyBuf, 20, 60, yellow, m_fontSmall, false);
 		renderText("ECHAP pour reprendre", 450, 865, white, m_fontSmall, true);
 	}
-
-
-
-
 
 	if (m_state == GameState::START) {
 		renderText("Mini-RogueLike", (int)(m_windowSize.x / 2.f), 80, white, m_font, true);
@@ -491,7 +503,6 @@ void GameManager::render()
 		return;
 	}
 
-
 	if (m_state == GameState::PLAYING || m_state == GameState::PAUSE) {
 
 
@@ -543,8 +554,6 @@ void GameManager::render()
 		DrawUi();
 	}
 
-
-
 	if (m_state == GameState::PAUSE) {
 
 		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
@@ -569,6 +578,20 @@ void GameManager::render()
 		SDL_RenderPresent(m_renderer);
 	}
 
+	if (m_state == GameState::CLEAN) {
+		renderText("You clear the dungeon !", (int)(m_windowSize.x / 2.f), 80, white, m_font, true);
+
+		SDL_FRect menu = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
+		SDL_FRect quit = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
+
+		SDL_SetRenderDrawColor(m_renderer, 0, 255, 0, 180);
+		SDL_RenderFillRectF(m_renderer, &menu);
+		SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 180);
+		SDL_RenderFillRectF(m_renderer, &quit);
+
+		renderText("Menu", m_windowSize.x / 2, m_windowSize.y / 3 + 60, white, m_fontSmall, true);
+		renderText("Quit", m_windowSize.x / 2, m_windowSize.y / 3 * 2 + 60, white, m_fontSmall, true);
+	}
 
 	SDL_RenderPresent(m_renderer);
 }
@@ -649,8 +672,6 @@ void GameManager::handleInput()
 		}
 		m_dragIndex = -1;
 	}
-
-
 
 	if (m_inputManager.IsMouseDown(1) && m_state == GameState::MENU) {
 		float btnW = 200.f, btnH = 70.f;
@@ -779,7 +800,6 @@ void GameManager::handleInput()
 		if (m_inputManager.IsKeyDown(SDLK_ESCAPE)) m_state = GameState::START;
 	}
 
-
 	if (m_state == GameState::SHOP) {
 
 
@@ -832,7 +852,6 @@ void GameManager::handleInput()
 		}
 	}
 
-
 	if (m_inputManager.IsMouseDown(1) && m_state == GameState::START) {
 		SDL_FRect play = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
 		SDL_FRect quit = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
@@ -847,6 +866,20 @@ void GameManager::handleInput()
 			}
 		}
 		if (mouseInRect(quit)) m_running = false;
+	}
+
+	if (m_inputManager.IsMouseDown(1) && m_state == GameState::CLEAN) {
+		SDL_FRect menu = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
+		SDL_FRect quit = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
+
+		if (mouseInRect(menu)) {
+			m_playerCoins += m_playerCoins / 10;
+			m_state = GameState::MENU;
+		}
+
+		if (mouseInRect(quit)) {
+			m_running = false;
+		}
 	}
 }
 
@@ -1235,9 +1268,9 @@ void GameManager::saveGame(int slot)
 
 	json j;
 	j["persoIndex"] = (int)m_playerPerso;
-	j["maxHp"] = m_playerMaxHealth;
-	j["maxMana"] = m_playerMaxMana;
-	j["speed"] = m_playerSpeed;
+	j["maxHp"] = getPersoStats((PersoType)(m_playerPerso)).health;
+	j["maxMana"] = getPersoStats((PersoType)(m_playerPerso)).mana;
+	j["speed"] = getPersoStats((PersoType)(m_playerPerso)).speed;
 	j["coins"] = m_playerCoins;
 
 	json inv = json::array();

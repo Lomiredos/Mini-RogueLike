@@ -106,7 +106,7 @@ void BaseEnemy::die()
 {
 
 
-	int nb_piece = GameManager::getInstance().getRandomNumber(2, 6);
+	int nb_piece = GameManager::getInstance().getRandomNumber(2, (int)(6 * GameManager::getInstance().getMoneyMult()));
 
 
 	for (int i = 0; i < nb_piece; i++) {
@@ -115,8 +115,4 @@ void BaseEnemy::die()
 		c->setPosition(getPosition() + offSet);
 	}
 
-	//##TODO :
-	//pop piece: later
-	//bruit de mort: SoundManager::getInstance().playSound("dead");
-	//particule : créer une classe Particule
 }

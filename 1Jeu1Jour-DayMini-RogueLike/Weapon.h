@@ -76,11 +76,14 @@ class GoldenKnife : public Weapon {
 public:
 	GoldenKnife() : Weapon({ 0, 0, 32, 64 }, "assets/JsonAnimation/GoldenKnife.json") { m_offSetX = -0.6f, m_offSetY = -0.8f; m_damage = 2.f; m_range = 45.f; }
 	const char* typeName() const override { return "GoldenKnife"; }
+	void update(float _dt) override;
+
 };
 class GoldenSword : public Weapon {
 public:
 	GoldenSword() : Weapon({ 0, 0, 32, 70 }, "assets/JsonAnimation/GoldenSword.json") { m_offSetX = -0.6f, m_offSetY = -0.8f; m_damage = 2.f; m_range = 70.f; }
 	const char* typeName() const override { return "GoldenSword"; }
+	void update(float _dt) override;
 	
 };
 class GreenStaff : public Weapon {
