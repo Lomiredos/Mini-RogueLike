@@ -694,16 +694,15 @@ void GameManager::handleInput()
 
 void GameManager::LoadPlayerSound()
 {
-	m_soundManager.loadSound("PlayerDeath", "assets\sounds\PlayerSound");
-	m_soundManager.loadSound("PlayerFinishDungeon", "assets\sounds\PlayerFinishDungeon");
-	m_soundManager.loadSound("PlayerFireBall", "assets\sounds\PlayerFireBall");
-	m_soundManager.loadSound("PlayerPurchaseSkill", "assets\sounds\PlayerPurchaseSkill");
-	m_soundManager.loadSound("PlayerSwordStrik", "assets\sounds\PlayerSwordStrik");
-	m_soundManager.loadSound("PlayerTakeCoin", "assets\sounds\PlayerTakeCoin");
-	m_soundManager.loadSound("PLayerHit", "assets\sounds\PLayerHit");
-	m_soundManager.loadSound("PlayerUnterDungeon", "assets\sounds\PlayerUnterDungeon");
-	m_soundManager.loadSound("PlayerWalk", "assets\sounds\PlayerWalk");
-
+	m_soundManager.loadSound("PlayerDeath", "assets/sounds/PlayerSound/PlayerDeath.wav");
+	m_soundManager.loadSound("PlayerFinishDungeon", "assets/sounds/PlayerSound/PlayerFinishDungeon.wav");
+	m_soundManager.loadSound("PlayerFireBall", "assets/sounds/PlayerSound/PlayerFireBall.wav");
+	m_soundManager.loadSound("PlayerPurchaseSkill", "assets/sounds/PlayerSound/PlayerPurchaseSkill.wav");
+	m_soundManager.loadSound("PlayerSwordStrik", "assets/sounds/PlayerSound/PlayerSwordStrik.wav");
+	m_soundManager.loadSound("PlayerTakeCoin", "assets/sounds/PlayerSound/PlayerTakeCoin.wav");
+	m_soundManager.loadSound("PLayerHit", "assets/sounds/PlayerSound/PLayerHit.wav");
+	m_soundManager.loadSound("PlayerUnterDungeon", "assets/sounds/PlayerSound/PlayerUnterDungeon.wav");
+	m_soundManager.loadSound("PlayerWalk", "assets/sounds/PlayerSound/PlayerWalk.wav");
 }
 
 void GameManager::renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered)
