@@ -26,4 +26,5 @@ public:
 
 	bool isItem() const override { return true; }
 
+	virtual const char* typeName() const = 0;
 };

@@ -14,6 +14,10 @@
 #include "Edible.h"
 #include "Projectile.h"
 #include "Object.h"
+#include <fstream>
+#include "../nlohmann/json.hpp"
+
+using json = nlohmann::json;
 
 std::mt19937 GameManager::m_mt;
 
@@ -85,6 +89,9 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	//animateur du menu
 	loadMenuAnimator(m_playerPerso);
 
+	//charge les saves
+	loadAllSaves();
+
 	return 0;
 }
 
@@ -134,7 +141,7 @@ void GameManager::update(float dt)
 		m_menuAnimator.update(dt, tex);
 	}
 
-	if (m_state == GameState::START || m_state == GameState::MENU || m_state == GameState::PAUSE || m_state == GameState::SHOP || m_state == GameState::CHARACTER_SELECT) return;
+	if (m_state == GameState::START || m_state == GameState::MENU || m_state == GameState::PAUSE || m_state == GameState::SHOP || m_state == GameState::CHARACTER_SELECT || m_state == GameState::SAVE_SELECT) return;
 
 
 	m_entities.erase(std::remove_if(m_entities.begin(), m_entities.end(), [](Entity* e) {
@@ -345,6 +352,49 @@ void GameManager::render()
 		return;
 	}
 
+	if (m_state == GameState::SAVE_SELECT) {
+		float cx = m_windowSize.x / 2.f;
+		renderText("Sauvegardes", (int)cx, 60, white, m_font, true);
+
+		const float btnW = 400.f, btnH = 70.f, xBtnSize = 50.f, gap = 20.f;
+		const float startY = m_windowSize.y * 0.28f;
+
+		for (int i = 0; i < 3; i++) {
+			float y = startY + i * (btnH + gap);
+			SDL_FRect btn = { cx - btnW / 2.f, y, btnW, btnH };
+
+			if (m_saves[i].valid) {
+				SDL_SetRenderDrawColor(m_renderer, 0, 160, 0, 255);
+				SDL_RenderFillRectF(m_renderer, &btn);
+				char buf[64];
+				snprintf(buf, sizeof(buf), "Save %d - %s", i + 1, getPersoName((PersoType)m_saves[i].persoIndex));
+				renderText(buf, (int)(btn.x + btnW / 2.f), (int)(y + btnH / 2.f), white, m_fontSmall, true);
+
+				//croix
+				SDL_FRect xBtn = { cx + btnW / 2.f + gap, y + (btnH - xBtnSize) / 2.f, xBtnSize, xBtnSize };
+				SDL_SetRenderDrawColor(m_renderer, 200, 0, 0, 255);
+				SDL_RenderFillRectF(m_renderer, &xBtn);
+				renderText("X", (int)(xBtn.x + xBtnSize / 2.f), (int)(xBtn.y + xBtnSize / 2.f), white, m_fontSmall, true);
+			} else {
+				SDL_SetRenderDrawColor(m_renderer, 80, 80, 80, 255);
+				SDL_RenderFillRectF(m_renderer, &btn);
+				char buf[16];
+				snprintf(buf, sizeof(buf), "Save %d - Vide", i + 1);
+				renderText(buf, (int)(btn.x + btnW / 2.f), (int)(y + btnH / 2.f), white, m_fontSmall, true);
+			}
+		}
+
+		//retour
+		float retourY = startY + 3 * (btnH + gap) + gap;
+		SDL_FRect retour = { cx - 120.f, retourY, 240.f, 60.f };
+		SDL_SetRenderDrawColor(m_renderer, 100, 80, 0, 255);
+		SDL_RenderFillRectF(m_renderer, &retour);
+		renderText("Retour", (int)cx, (int)(retourY + 30.f), white, m_fontSmall, true);
+
+		SDL_RenderPresent(m_renderer);
+		return;
+	}
+
 
 
 
@@ -499,15 +549,7 @@ void GameManager::handleInput()
 		m_dragIndex = -1;
 	}
 
-	if (m_inputManager.IsMouseDown(1) && m_state == GameState::START) {
-		SDL_FRect play = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
-		SDL_FRect quit = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
-		if (mouseInRect(play)) {
-			m_selectedPersoIndex = (int)m_playerPerso;
-			m_state = GameState::CHARACTER_SELECT;
-		}
-		if (mouseInRect(quit)) m_running = false;
-	}
+
 
 	if (m_inputManager.IsMouseDown(1) && m_state == GameState::MENU) {
 		float btnW = 200.f, btnH = 70.f;
@@ -515,9 +557,21 @@ void GameManager::handleInput()
 		SDL_FRect play = { btnX, m_windowSize.y * 0.35f, btnW, btnH };
 		SDL_FRect shop = { btnX, m_windowSize.y * 0.50f, btnW, btnH };
 		SDL_FRect quit = { btnX, m_windowSize.y * 0.65f, btnW, btnH };
-		if (mouseInRect(play)) launchGame();
+		if (mouseInRect(play)) {
+			launchGame(!m_pendingLoad);
+			if (m_pendingLoad) {
+				const SaveData& s = m_saves[m_currentSaveSlot];
+				for (int i = 0; i < 9; i++) {
+					if (!s.inventory[i].empty()) {
+						Item* item = createItemFromName(s.inventory[i]);
+						if (item) { item->isEquipped = true; m_inventory[i] = item; }
+					}
+				}
+				m_pendingLoad = false;
+			}
+		}
 		if (mouseInRect(shop)) m_state = GameState::SHOP;
-		if (mouseInRect(quit)) m_running = false;
+		if (mouseInRect(quit)) { m_pendingLoad = false; m_running = false; }
 	}
 
 	if (m_state == GameState::CHARACTER_SELECT) {
@@ -556,6 +610,7 @@ void GameManager::handleInput()
 				m_playerSpeed     = s.speed;
 				loadMenuAnimator(m_playerPerso);
 				launchGame();
+				if (m_currentSaveSlot >= 0) saveGame(m_currentSaveSlot);
 			}
 		}
 
@@ -566,9 +621,74 @@ void GameManager::handleInput()
 		SDL_FRect resume = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
 		SDL_FRect leave = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
 		if (mouseInRect(resume)) m_state = GameState::PLAYING;
-		if (mouseInRect(leave)) m_state = GameState::MENU;
+		if (mouseInRect(leave)) {
+			if (m_currentSaveSlot >= 0) saveGame(m_currentSaveSlot);
+			m_state = GameState::MENU;
+		}
 	}
 
+	if (m_state == GameState::SAVE_SELECT) {
+		float cx = m_windowSize.x / 2.f;
+		const float btnW = 400.f, btnH = 70.f, xBtnSize = 50.f, gap = 20.f;
+		const float startY = m_windowSize.y * 0.28f;
+
+		if (m_inputManager.IsMouseDown(1)) {
+			for (int i = 0; i < 3; i++) {
+				float y = startY + i * (btnH + gap);
+				SDL_FRect btn   = { cx - btnW / 2.f, y, btnW, btnH };
+				SDL_FRect xBtn  = { cx + btnW / 2.f + gap, y + (btnH - xBtnSize) / 2.f, xBtnSize, xBtnSize };
+
+				if (m_saves[i].valid && mouseInRect(xBtn)) {
+					deleteSave(i);
+					break;
+				}
+				if (mouseInRect(btn)) {
+					if (m_saves[i].valid) {
+						//stats du perso
+						const SaveData& s = m_saves[i];
+						m_currentSaveSlot = i;
+						m_pendingLoad     = true;
+						m_playerPerso     = (PersoType)s.persoIndex;
+						m_playerMaxHealth = s.maxHp;
+						m_playerMaxMana   = s.maxMana;
+						m_playerSpeed     = s.speed;
+						m_playerCoins     = s.coins;
+						loadMenuAnimator(m_playerPerso);
+						m_state = GameState::MENU;
+					} else {
+						m_currentSaveSlot    = i;
+						m_pendingLoad        = false;
+						m_selectedPersoIndex = (int)m_playerPerso;
+						m_state = GameState::CHARACTER_SELECT;
+					}
+					break;
+				}
+			}
+
+			float retourY = startY + 3 * (btnH + gap) + gap;
+			SDL_FRect retour = { cx - 120.f, retourY, 240.f, 60.f };
+			if (mouseInRect(retour)) m_state = GameState::START;
+		}
+
+		if (m_inputManager.IsKeyDown(SDLK_ESCAPE)) m_state = GameState::START;
+	}
+
+
+	if (m_inputManager.IsMouseDown(1) && m_state == GameState::START) {
+		SDL_FRect play = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
+		SDL_FRect quit = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
+		if (mouseInRect(play)) {
+			if (hasAnySave()) {
+				m_state = GameState::SAVE_SELECT;
+			}
+			else {
+				m_currentSaveSlot = 0;
+				m_selectedPersoIndex = (int)m_playerPerso;
+				m_state = GameState::CHARACTER_SELECT;
+			}
+		}
+		if (mouseInRect(quit)) m_running = false;
+	}
 }
 
 void GameManager::renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered)
@@ -587,7 +707,7 @@ void GameManager::renderText(const char* text, int x, int y, SDL_Color color, TT
 	SDL_DestroyTexture(texture);
 }
 
-void GameManager::launchGame()
+void GameManager::launchGame(bool _addDefaultItems)
 {
 	m_state = GameState::PLAYING;
 
@@ -595,11 +715,13 @@ void GameManager::launchGame()
 	Vector2D spawnTile = m_dungeonGenerator.generate(m_mapDown, m_mapUp, m_mt, rooms);
 
 
-	for (Entity* e : m_entities) {
-		delete e;
-	}
+	for (Entity* e : m_entities) delete e;
 	m_entities.clear();
 	m_player = nullptr;
+
+	for (Item* item : m_inventory) delete item;
+	m_inventory    = {};
+	m_inventoryIndex = 0;
 
 	delete m_pathGrid;
 	int mapW = (int)m_mapDown.size();
@@ -663,16 +785,16 @@ void GameManager::launchGame()
 	}
 
 
-	addItemToInventory(new LoveSword());
-	addItemToInventory(new RedStaff());
-	addItemToInventory(new Bow());
+	if (_addDefaultItems) {
+		addItemToInventory(new LoveSword());
+		addItemToInventory(new RedStaff());
+		addItemToInventory(new Bow());
 
-	addItemToInventory(new SmallHealPotion());
-	addItemToInventory(new BigHealPotion());
-	addItemToInventory(new SmallManaPotion());
-	addItemToInventory(new BigManaPotion());
-
-
+		addItemToInventory(new SmallHealPotion());
+		addItemToInventory(new BigHealPotion());
+		addItemToInventory(new SmallManaPotion());
+		addItemToInventory(new BigManaPotion());
+	}
 }
 
 void GameManager::loadMenuAnimator(PersoType type)
@@ -899,5 +1021,128 @@ void GameManager::DrawUi()
 			SDL_FRect cursor = { mp.x - 32, mp.y - 32, 64, 64 };
 			m_inventory[m_dragIndex]->show(m_renderer, cursor);
 		}
+	}
+}
+
+std::string GameManager::saveFilePath(int slot)
+{
+	return "save_" + std::to_string(slot + 1) + ".json";
+}
+
+bool GameManager::hasAnySave() const
+{
+	return m_saves[0].valid || m_saves[1].valid || m_saves[2].valid;
+}
+
+Item* GameManager::createItemFromName(const std::string& name)
+{
+	if (name == "LoveSword")        return new LoveSword();
+	if (name == "RedStaff")         return new RedStaff();
+	if (name == "Bow")              return new Bow();
+	if (name == "Axe")              return new Axe();
+	if (name == "Club")             return new Club();
+	if (name == "DoubleAxe")        return new DoubleAxe();
+	if (name == "FatSword")         return new FatSword();
+	if (name == "GoldenKnife")      return new GoldenKnife();
+	if (name == "GoldenSword")      return new GoldenSword();
+	if (name == "GreenStaff")       return new GreenStaff();
+	if (name == "Hammer")           return new Hammer();
+	if (name == "Knife")            return new Knife();
+	if (name == "Mass")             return new Mass();
+	if (name == "NiceSword")        return new NiceSword();
+	if (name == "RustedSword")      return new RustedSword();
+	if (name == "SilverBigSword")   return new SilverBigSword();
+	if (name == "SilverButtonKnife") return new SilverButtonKnife();
+	if (name == "SilverRapier")     return new SilverRapier();
+	if (name == "SilverSword")      return new SilverSword();
+	if (name == "Spear")            return new Spear();
+	if (name == "Sword")            return new Sword();
+	if (name == "Sword2")           return new Sword2();
+	if (name == "SmallHealPotion")  return new SmallHealPotion();
+	if (name == "BigHealPotion")    return new BigHealPotion();
+	if (name == "SmallManaPotion")  return new SmallManaPotion();
+	if (name == "BigManaPotion")    return new BigManaPotion();
+	return nullptr;
+}
+
+void GameManager::saveGame(int slot)
+{
+	if (slot < 0 || slot >= 3) return;
+
+	json j;
+	j["persoIndex"] = (int)m_playerPerso;
+	j["maxHp"]      = m_playerMaxHealth;
+	j["maxMana"]    = m_playerMaxMana;
+	j["speed"]      = m_playerSpeed;
+	j["coins"]      = m_playerCoins;
+
+	json inv = json::array();
+	for (int i = 0; i < 9; i++) {
+		if (m_inventory[i]) inv.push_back(m_inventory[i]->typeName());
+		else                inv.push_back(nullptr);
+	}
+	j["inventory"] = inv;
+
+	std::ofstream f(saveFilePath(slot));
+	f << j.dump(2);
+
+	//cache
+	m_saves[slot].valid      = true;
+	m_saves[slot].persoIndex = (int)m_playerPerso;
+	m_saves[slot].maxHp      = m_playerMaxHealth;
+	m_saves[slot].maxMana    = m_playerMaxMana;
+	m_saves[slot].speed      = m_playerSpeed;
+	m_saves[slot].coins      = m_playerCoins;
+	for (int i = 0; i < 9; i++)
+		m_saves[slot].inventory[i] = m_inventory[i] ? m_inventory[i]->typeName() : "";
+}
+
+void GameManager::loadSave(int slot)
+{
+	if (slot < 0 || slot >= 3 || !m_saves[slot].valid) return;
+
+	const SaveData& s = m_saves[slot];
+	m_playerPerso     = (PersoType)s.persoIndex;
+	m_playerMaxHealth = s.maxHp;
+	m_playerMaxMana   = s.maxMana;
+	m_playerSpeed     = s.speed;
+	m_playerCoins     = s.coins;
+	loadMenuAnimator(m_playerPerso);
+
+	launchGame(false);
+
+	for (int i = 0; i < 9; i++) {
+		if (!s.inventory[i].empty()) {
+			Item* item = createItemFromName(s.inventory[i]);
+			if (item) { item->isEquipped = true; m_inventory[i] = item; }
+		}
+	}
+}
+
+void GameManager::deleteSave(int slot)
+{
+	if (slot < 0 || slot >= 3) return;
+	std::remove(saveFilePath(slot).c_str());
+	m_saves[slot] = SaveData{};
+}
+
+void GameManager::loadAllSaves()
+{
+	for (int i = 0; i < 3; i++) {
+		std::ifstream f(saveFilePath(i));
+		if (!f.is_open()) continue;
+		m_saves[i].valid = true;
+		try {
+			json j = json::parse(f);
+			m_saves[i].persoIndex = j["persoIndex"].get<int>();
+			m_saves[i].maxHp      = j["maxHp"].get<int>();
+			m_saves[i].maxMana    = j["maxMana"].get<int>();
+			m_saves[i].speed      = j["speed"].get<float>();
+			m_saves[i].coins      = j["coins"].get<int>();
+			for (int k = 0; k < 9; k++) {
+				auto& entry = j["inventory"][k];
+				m_saves[i].inventory[k] = entry.is_null() ? "" : entry.get<std::string>();
+			}
+		} catch (...) {} //json corrompu
 	}
 }

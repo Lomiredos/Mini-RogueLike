@@ -3,6 +3,7 @@
 #include <SDL_ttf.h>
 #include <vector>
 #include <array>
+#include <string>
 #include <random>
 
 #include "InputManager.h"
@@ -33,7 +34,17 @@ class BaseEnemy;
 class Player;
 class Item;
 
-enum class GameState { START, MENU, PLAYING, PAUSE, SHOP, CHARACTER_SELECT };
+enum class GameState { START, MENU, PLAYING, PAUSE, SHOP, CHARACTER_SELECT, SAVE_SELECT };
+
+struct SaveData {
+	bool      valid      = false;
+	int       persoIndex = 0;
+	int       maxHp      = 5;
+	int       maxMana    = 10;
+	float     speed      = 300.f;
+	int       coins      = 0;
+	std::array<std::string, 9> inventory = {};
+};
 
 class GameManager
 {
@@ -70,6 +81,10 @@ class GameManager
 	int       m_selectedPersoIndex = 8; // le sorcier par ce que il est styler
 
 	int m_inventoryIndex = 0;
+
+	int                    m_currentSaveSlot = -1;
+	bool                   m_pendingLoad     = false;
+	std::array<SaveData, 3> m_saves          = {};
 
 	Vector2D m_windowSize;
 	Camera   m_cam;
@@ -133,10 +148,18 @@ private:
 	void handleInput();
 
 	void renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered = false);
-	void launchGame();
+	void launchGame(bool _addDefaultItems = true);
 	bool mouseInRect(SDL_FRect rect);
 	void CollisionLogic();
 	void DrawUi();
 	SDL_Rect getRectFromType(PersoType type);
 	void loadMenuAnimator(PersoType type);
+
+	void saveGame(int slot);
+	void loadSave(int slot);
+	void deleteSave(int slot);
+	void loadAllSaves();
+	bool hasAnySave() const;
+	static std::string saveFilePath(int slot);
+	Item* createItemFromName(const std::string& name);
 };
