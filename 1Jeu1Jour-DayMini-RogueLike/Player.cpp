@@ -69,8 +69,6 @@ void Player::update(float _dt)
 	if (m_whiteTimer > 0.f) m_whiteTimer -= _dt;
 	if (m_stunTimer > 0.f) m_stunTimer -= _dt;
 
-	m_mana = std::min((m_mana + _dt), (float)m_maxMana);
-
 	Vector2D translation = m_velocity;
 
 	m_rect.x += translation.x * _dt * m_speed;

@@ -2,6 +2,9 @@
 #include <algorithm>
 #include <unordered_set>
 #include <iostream>
+#include "GameManager.h"
+#include "Edible.h"
+#include "Weapon.h"
 
 static constexpr int MAP_SIZE = 110;
 static constexpr int MAP_MARGIN = 11;
@@ -385,10 +388,55 @@ void DungeonGenerator::placeDeco()
 		}
 		};
 
+	//cree la pot
+	auto createPotion = [&](int family, Vector2D _pos) {
+		Edible* p;
+		switch (family) {
+		case 0: p = GameManager::getInstance().createEntity<SmallHealPotion>();  p->setPosition(_pos); return;
+		case 1: p = GameManager::getInstance().createEntity<BigHealPotion>();    p->setPosition(_pos); return;
+		case 2: p = GameManager::getInstance().createEntity<SmallManaPotion>();  p->setPosition(_pos); return;
+		case 3: p = GameManager::getInstance().createEntity<BigManaPotion>();    p->setPosition(_pos); return;
+		}
+		};
+
+
+	//cree les arme
+	auto createWeapon = [&](int family, Vector2D _pos) {
+		Weapon* w;
+		switch (family) {
+		case 0:  w = GameManager::getInstance().createEntity<Axe>();              w->setPosition(_pos); return;
+		case 1:  w = GameManager::getInstance().createEntity<Bow>();              w->setPosition(_pos); return;
+		case 2:  w = GameManager::getInstance().createEntity<Club>();             w->setPosition(_pos); return;
+		case 3:  w = GameManager::getInstance().createEntity<DoubleAxe>();        w->setPosition(_pos); return;
+		case 4:  w = GameManager::getInstance().createEntity<FatSword>();         w->setPosition(_pos); return;
+		case 5:  w = GameManager::getInstance().createEntity<GoldenKnife>();      w->setPosition(_pos); return;
+		case 6:  w = GameManager::getInstance().createEntity<GoldenSword>();      w->setPosition(_pos); return;
+		case 7:  w = GameManager::getInstance().createEntity<GreenStaff>();       w->setPosition(_pos); return;
+		case 8:  w = GameManager::getInstance().createEntity<Hammer>();           w->setPosition(_pos); return;
+		case 9:  w = GameManager::getInstance().createEntity<Knife>();            w->setPosition(_pos); return;
+		case 10: w = GameManager::getInstance().createEntity<Mass>();             w->setPosition(_pos); return;
+		case 11: w = GameManager::getInstance().createEntity<NiceSword>();        w->setPosition(_pos); return;
+		case 12: w = GameManager::getInstance().createEntity<RedStaff>();         w->setPosition(_pos); return;
+		case 13: w = GameManager::getInstance().createEntity<RustedSword>();      w->setPosition(_pos); return;
+		case 14: w = GameManager::getInstance().createEntity<SilverBigSword>();   w->setPosition(_pos); return;
+		case 15: w = GameManager::getInstance().createEntity<SilverButtonKnife>(); w->setPosition(_pos); return;
+		case 16: w = GameManager::getInstance().createEntity<SilverRapier>();     w->setPosition(_pos); return;
+		case 17: w = GameManager::getInstance().createEntity<SilverSword>();      w->setPosition(_pos); return;
+		case 18: w = GameManager::getInstance().createEntity<Spear>();            w->setPosition(_pos); return;
+		case 19: w = GameManager::getInstance().createEntity<Sword>();            w->setPosition(_pos); return;
+		case 20: w = GameManager::getInstance().createEntity<Sword2>();           w->setPosition(_pos); return;
+		case 21: w = GameManager::getInstance().createEntity<LoveSword>();        w->setPosition(_pos); return;
+		}
+		};
+
+
+
 	std::uniform_int_distribution<int> flagChance(0, 7);
 	std::uniform_int_distribution<int> fountainChance(0, 7);
 	std::uniform_int_distribution<int> TopfountainChance(0, 2);
 	std::uniform_int_distribution<int> boneChance(0, 40);
+	std::uniform_int_distribution<int> PotionType(0, 3);
+	std::uniform_int_distribution<int> WeaponType(0, 22);
 
 	for (const RoomInfo& room : m_rooms)
 	{
@@ -411,9 +459,21 @@ void DungeonGenerator::placeDeco()
 			if (!isWall(mapDown[x][y0].type)) continue;
 			if (flagChance(*m_rng) != 0)      continue;
 			mapDown[x][y0].type = flagTile;
-
-
 		}
+
+
+		std::uniform_int_distribution<int> x(1, room.rect.w - 1);
+		std::uniform_int_distribution<int> y(1, room.rect.h - 1);
+
+		Vector2D _pos = { room.rect.x * 32 + x(*m_rng) * 32, room.rect.y * 32 + y(*m_rng) * 32 };
+		createPotion(PotionType(*m_rng), _pos);
+
+		_pos = { room.rect.x * 32 + x(*m_rng) * 32, room.rect.y * 32 + y(*m_rng) * 32 };
+		createWeapon(WeaponType(*m_rng), _pos);
+
+
+
+
 	}
 
 	for (const TunnelInfo& tunnel : m_tunnels) {
@@ -428,8 +488,8 @@ void DungeonGenerator::placeDeco()
 			if (!isWall(mapDown[x - 1][y0].type) && isWall(mapDown[x + 1][y0].type)) continue;
 			if (fountainChance(*m_rng) != 0)  continue;
 
-			mapDown[x][y0].type = tunnel.type == 0  ? Tile::WALL_MID_FOUNTAIN_L : Tile::WALL_MID_FOUNTAIN_W;
-			mapDown[x][y0 + 1].type = tunnel.type == 0  ? Tile::WALL_BOTTOM_FOUNTAIN_L : Tile::WALL_BOTTOM_FOUNTAIN_W;
+			mapDown[x][y0].type = tunnel.type == 0 ? Tile::WALL_MID_FOUNTAIN_L : Tile::WALL_MID_FOUNTAIN_W;
+			mapDown[x][y0 + 1].type = tunnel.type == 0 ? Tile::WALL_BOTTOM_FOUNTAIN_L : Tile::WALL_BOTTOM_FOUNTAIN_W;
 			mapDown[x][y0 - 1].type = TopFontain[TopfountainChance(*m_rng)];
 
 
