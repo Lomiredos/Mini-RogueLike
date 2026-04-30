@@ -69,6 +69,16 @@ SDL_Rect MapRenderer::getRectFromId(Tile tile)
 		case Tile::FLOOR_7B: return { 16, 320, 16, 16 };
 		case Tile::FLOOR_8B: return { 32, 320, 16, 16 };
 
+
+		case Tile::WALL_MID_FOUNTAIN_W:    return { 64, 16, 16, 16 };
+		case Tile::WALL_MID_FOUNTAIN_L:    return { 64, 48, 16, 16 };
+		case Tile::WALL_BOTTOM_FOUNTAIN_W: return { 64, 32, 16, 16 };
+		case Tile::WALL_BOTTOM_FOUNTAIN_L: return { 64, 64, 16, 16 };
+		case Tile::WALL_TOP_FOUNTAIN_1:    return { 64, 0 , 16, 16 };
+		case Tile::WALL_TOP_FOUNTAIN_2:    return { 80, 0 , 16, 16 };
+		case Tile::WALL_TOP_FOUNTAIN_3:    return { 96, 0 , 16, 16 };
+
+
 		case Tile::WALL_TOP_LEFT:  return { 16,  0, 16, 16 };
 		case Tile::WALL_TOP_MID:   return { 32,  0, 16, 16 };
 		case Tile::WALL_TOP_RIGHT: return { 48,  0, 16, 16 };

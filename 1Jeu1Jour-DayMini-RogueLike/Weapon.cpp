@@ -110,7 +110,9 @@ void RedStaff::update(float _dt)
 	m_rotation = 0.f;
 
 	if (InputManager::getInstance().IsMouseReleased(1)) {
+		if (GameManager::getInstance().getPlayer()->getMana() <= 0) return;
 
+		GameManager::getInstance().getPlayer()->removeMana();
 		SDL_FRect rect = m_rect;
 		rect.w = 16;
 		rect.h = 16;

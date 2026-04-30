@@ -23,5 +23,9 @@ public:
 	void heal(int _amout) {
 		m_hp = std::min(m_hp + _amout, m_maxHp);
 	}
+	
+	int getHp()const { return m_hp; }
+	int getMaxHp()const { return m_maxHp; }
+
 };
 

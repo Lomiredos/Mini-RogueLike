@@ -64,6 +64,12 @@
     <Filter Include="Headers\Items">
       <UniqueIdentifier>{5ceca6e5-6a6d-4b13-a6f0-49ea5a2ac624}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Sources\PathFinding">
+      <UniqueIdentifier>{11ece238-75b3-4e06-b3f7-728776688017}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Headers\PathFinding">
+      <UniqueIdentifier>{69a475e1-33a8-49fb-af2b-e59517c72995}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -120,17 +126,23 @@
     <ClCompile Include="Animator.cpp">
       <Filter>Sources\Rendering</Filter>
     </ClCompile>
-    <ClCompile Include="Item.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Edible.cpp">
+      <Filter>Sources\Entity</Filter>
     </ClCompile>
-    <ClCompile Include="Weapon.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Item.cpp">
+      <Filter>Sources\Entity</Filter>
     </ClCompile>
     <ClCompile Include="Projectile.cpp">
-      <Filter>Sources</Filter>
+      <Filter>Sources\Entity</Filter>
     </ClCompile>
-    <ClCompile Include="AliveEntity.cpp">
-      <Filter>Sources</Filter>
+    <ClCompile Include="Weapon.cpp">
+      <Filter>Sources\Entity</Filter>
+    </ClCompile>
+    <ClCompile Include="PathFinder.cpp">
+      <Filter>Sources\PathFinding</Filter>
+    </ClCompile>
+    <ClCompile Include="Grid.cpp">
+      <Filter>Sources\PathFinding</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -200,14 +212,26 @@
     <ClInclude Include="Item.h">
       <Filter>Headers\Items</Filter>
     </ClInclude>
+    <ClInclude Include="AliveEntity.h">
+      <Filter>Headers\Entity</Filter>
+    </ClInclude>
+    <ClInclude Include="Edible.h">
+      <Filter>Headers\Entity</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemies.h">
+      <Filter>Headers\Entity</Filter>
+    </ClInclude>
     <ClInclude Include="Weapon.h">
-      <Filter>Headers</Filter>
+      <Filter>Headers\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Projectile.h">
-      <Filter>Headers</Filter>
+      <Filter>Headers\Entity</Filter>
     </ClInclude>
-    <ClInclude Include="AliveEntity.h">
-      <Filter>Headers</Filter>
+    <ClInclude Include="Grid.h">
+      <Filter>Headers\PathFinding</Filter>
+    </ClInclude>
+    <ClInclude Include="PathFinder.h">
+      <Filter>Headers\PathFinding</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -90,6 +90,7 @@ void BaseEnemy::render(SDL_Renderer* _renderer, Camera _cam)
 void BaseEnemy::update(float _dt)
 {
 	if (m_whiteTimer > 0.f) m_whiteTimer -= _dt;
+	if (m_stunTimer > 0.f) m_stunTimer -= _dt;
 
 	m_stateMachine.Update(_dt);
 

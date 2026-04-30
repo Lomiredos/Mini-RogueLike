@@ -425,6 +425,7 @@ void DungeonGenerator::placeDeco()
 		for (int x = x0; x <= x1; x++) {
 
 			if (!isWall(mapDown[x][y0].type)) continue;
+			if (!isWall(mapDown[x - 1][y0].type) && isWall(mapDown[x + 1][y0].type)) continue;
 			if (fountainChance(*m_rng) != 0)  continue;
 
 			mapDown[x][y0].type = tunnel.type == 0  ? Tile::WALL_MID_FOUNTAIN_L : Tile::WALL_MID_FOUNTAIN_W;

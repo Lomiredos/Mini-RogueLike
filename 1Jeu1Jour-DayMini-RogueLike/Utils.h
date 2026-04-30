@@ -27,8 +27,7 @@ enum class Tile {
     FLOOR_4B = 18, FLOOR_5B = 19, FLOOR_6B = 20,
     FLOOR_7B = 21, FLOOR_8B = 22,
 
-    //##TODO corriger ca, ca marche pas
-   
+
     //fontaine
     WALL_MID_FOUNTAIN_W = -35,
     WALL_BOTTOM_FOUNTAIN_W = -36,

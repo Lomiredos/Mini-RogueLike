@@ -1,0 +1,29 @@
+{
+    "animations": {
+        "Idle": {
+            "frame_time": 0.11999999731779099,
+            "frames": [
+                40,
+                41,
+                42,
+                43
+            ],
+            "loop": true
+        },
+        "Run": {
+            "frame_time": 0.11999999731779099,
+            "frames": [
+                44,
+                45,
+                46,
+                47
+            ],
+            "loop": true
+        }
+    },
+    "frame_size": {
+        "height": 32,
+        "width": 16
+    },
+    "texture": "C:\\Users\\Eliott\\Desktop\\C++\\1Jeu1Jour-DayMini-RogueLike\\1Jeu1Jour-DayMini-RogueLike\\assets\\TileSet.png"
+}

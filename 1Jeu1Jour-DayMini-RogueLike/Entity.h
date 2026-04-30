@@ -14,6 +14,7 @@ protected:
 	Vector2D m_velocity;
 	float m_rotation = 0;
 	float m_speed;
+	float m_stunTimer     = 0.f;
 	float m_whiteTimer    = 0.f;
 	float m_whiteDuration = 1.f;
 	std::shared_ptr<Texture> m_texture = nullptr;
@@ -39,15 +40,17 @@ public:
 
 	//VEL
 	void addVelocity(Vector2D _vel);
-	void setVelocity(Vector2D _vel) { m_velocity = _vel; }
+	void setVelocity(Vector2D _vel) {if (m_stunTimer <= 0) m_velocity = _vel; }
 	Vector2D getVelocity() const { return m_velocity; }
 	
-	void setVelocityX(float _vel) { m_velocity.x = _vel; }
+	void setVelocityX(float _vel) { if (m_stunTimer <= 0)m_velocity.x = _vel; }
 	float getVelocityX() { return m_velocity.x; }
 
-	void setVelocityY(float _vel) { m_velocity.y = _vel; }
+	void setVelocityY(float _vel) { if (m_stunTimer <= 0) m_velocity.y = _vel; }
 	float getVelocityY() { return m_velocity.y;}
 
+
+	void Stun(float _time) { m_stunTimer = _time; }
 
 	//GET
 	SDL_FRect getRect() const { return m_rect; }

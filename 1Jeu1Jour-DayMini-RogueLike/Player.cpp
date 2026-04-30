@@ -6,10 +6,10 @@
 #include "PlayerAction.h"
 #include "PlayerCondition.h"
 
-Player::Player(SDL_FRect _rect, float _speed, int _hp) : AliveEntity(_rect, _speed, _hp)
+Player::Player(SDL_FRect _rect, float _speed, int _hp, int _mana, const char* _json) : AliveEntity(_rect, _speed, _hp) , m_maxMana(_mana), m_mana(_mana)
 {
 	setTexture(AssetsManager::getInstance().getTexture("TileSet"));
-	GetAnimator().loadFromJson("assets/JsonAnimation/player.json");
+	GetAnimator().loadFromJson(_json);
 	GetAnimator().play("Idle");
 	GetAnimator().ApplyScale({ 32.f, 56.f });
 
@@ -57,6 +57,9 @@ void Player::reset(SDL_FRect _rect)
 void Player::update(float _dt)
 {
 	if (m_whiteTimer > 0.f) m_whiteTimer -= _dt;
+	if (m_stunTimer > 0.f) m_stunTimer -= _dt;
+
+	m_mana = std::min((m_mana + _dt), (float)m_maxMana);
 
 	Vector2D translation = m_velocity;
 

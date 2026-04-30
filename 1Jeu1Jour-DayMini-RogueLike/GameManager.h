@@ -12,6 +12,8 @@
 #include "DungeonGenerator.h"
 #include "MapRenderer.h"
 #include "Grid.h"
+#include "PersoType.h"
+#include "Animator.h"
 
 struct Clock
 {
@@ -31,7 +33,7 @@ class BaseEnemy;
 class Player;
 class Item;
 
-enum class GameState { START, MENU, PLAYING, WIN, PAUSE };
+enum class GameState { START, MENU, PLAYING, PAUSE, SHOP, CHARACTER_SELECT };
 
 class GameManager
 {
@@ -58,6 +60,14 @@ class GameManager
 	std::vector<std::vector<Cell>> m_mapDown;
 	std::vector<std::vector<Cell>> m_mapUp;
 	std::array<Item*, 9>           m_inventory = {};
+
+	int       m_playerMaxHealth = 5;
+	int       m_playerMaxMana   = 10;
+	int       m_playerCoins     = 0;
+	float     m_playerSpeed     = 300.f;
+	PersoType m_playerPerso        = PersoType::WIZARD_M;
+	Animator  m_menuAnimator;
+	int       m_selectedPersoIndex = 8; // le sorcier par ce que il est styler
 
 	int m_inventoryIndex = 0;
 
@@ -126,4 +136,6 @@ private:
 	bool mouseInRect(SDL_FRect rect);
 	void CollisionLogic();
 	void DrawUi();
+	SDL_Rect getRectFromType(PersoType type);
+	void loadMenuAnimator(PersoType type);
 };

@@ -80,6 +80,9 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	//load fu tileSet
 	m_assetsManager.getTexture(m_renderer, "TileSet", "assets/TileSet.png");
 
+	//animateur du menu
+	loadMenuAnimator(m_playerPerso);
+
 	return 0;
 }
 
@@ -120,6 +123,18 @@ void GameManager::clean()
 
 void GameManager::update(float dt)
 {
+
+
+	if (m_player && m_player->marqForDelete) m_state = GameState::MENU;
+
+	if (m_state == GameState::MENU || m_state == GameState::CHARACTER_SELECT) {
+		SDL_Texture* tex = m_assetsManager.getTexture("TileSet")->getTexture();
+		m_menuAnimator.update(dt, tex);
+	}
+
+	if (m_state == GameState::START || m_state == GameState::MENU || m_state == GameState::PAUSE || m_state == GameState::SHOP || m_state == GameState::CHARACTER_SELECT) return;
+
+
 	m_entities.erase(std::remove_if(m_entities.begin(), m_entities.end(), [](Entity* e) {
 		if (e->marqForDelete) { delete e; return true; }
 		return false;
@@ -137,12 +152,13 @@ void GameManager::update(float dt)
 
 	for (Entity* e : m_entities) {
 
-		// Résolution d'overlap : pousse l'entité hors des tiles non-walkables
+	
+		if (!e->isPerforant())
 		{
 			SDL_FRect r = e->getRect();
-			int ox0 = std::max(0,        (int)(r.x / 32));
+			int ox0 = std::max(0, (int)(r.x / 32));
 			int ox1 = std::min(mapW - 1, (int)((r.x + r.w) / 32));
-			int oy0 = std::max(0,        (int)(r.y / 32));
+			int oy0 = std::max(0, (int)(r.y / 32));
 			int oy1 = std::min(mapH - 1, (int)((r.y + r.h) / 32));
 
 			for (int tx = ox0; tx <= ox1; tx++) {
@@ -157,16 +173,25 @@ void GameManager::update(float dt)
 					if (overlapX < overlapY) {
 						float push = (r.x < tileX) ? -overlapX : overlapX;
 						e->setPosition({ r.x + push, r.y }, 0, 0);
-					} else {
+					}
+					else {
 						float push = (r.y < tileY) ? -overlapY : overlapY;
 						e->setPosition({ r.x, r.y + push }, 0, 0);
 					}
-					r = e->getRect(); // refresh après chaque push
+					r = e->getRect(); 
 				}
 			}
 		}
 
-		// Projectiles non-perforants : détruits si leur prochain tile est un mur
+		if (e->isProjectile() && e->isPerforant()) {
+			Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
+			int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32);
+			int ty = (int)(NextPos.y / 32);
+			if (tx >= 0 && ty >= 0 && tx < mapW && ty < mapH && !isWalkable(m_mapDown[tx][ty].type)) {
+				e->setVelocity({ 0, 0 });
+			}
+		}
+
 		if (e->isProjectile() && !e->isPerforant()) {
 			Vector2D NextPos = e->getPosition() + e->getVelocity() * e->getSpeed() * dt;
 			int tx = (int)((NextPos.x + e->getRect().w / 2 * (e->getVelocityX() < 0 ? -1 : 1)) / 32);
@@ -199,6 +224,8 @@ void GameManager::render()
 
 	SDL_Color white = { 255, 255, 255, 255 };
 
+
+
 	if (m_state == GameState::START) {
 		renderText("Mini-RogueLike", (int)(m_windowSize.x / 2.f), 80, white, m_font, true);
 
@@ -217,11 +244,109 @@ void GameManager::render()
 		return;
 	}
 
+	if (m_state == GameState::MENU) {
+		renderText("Mini-RogueLike", (int)(m_windowSize.x / 2.f), 40, white, m_font, true);
+
+		//btn
+		float btnW = 200.f, btnH = 70.f;
+		float btnX = m_windowSize.x / 6.f - btnW / 2.f;
+		SDL_FRect play = { btnX, m_windowSize.y * 0.35f, btnW, btnH };
+		SDL_FRect shop = { btnX, m_windowSize.y * 0.50f, btnW, btnH };
+		SDL_FRect quit = { btnX, m_windowSize.y * 0.65f, btnW, btnH };
+
+		SDL_SetRenderDrawColor(m_renderer, 0, 200, 0, 255);
+		SDL_RenderFillRectF(m_renderer, &play);
+		SDL_SetRenderDrawColor(m_renderer, 0, 120, 255, 255);
+		SDL_RenderFillRectF(m_renderer, &shop);
+		SDL_SetRenderDrawColor(m_renderer, 200, 0, 0, 255);
+		SDL_RenderFillRectF(m_renderer, &quit);
+
+		renderText("Play", (int)(play.x + btnW / 2), (int)(play.y + btnH / 2), white, m_fontSmall, true);
+		renderText("Shop", (int)(shop.x + btnW / 2), (int)(shop.y + btnH / 2), white, m_fontSmall, true);
+		renderText("Quit", (int)(quit.x + btnW / 2), (int)(quit.y + btnH / 2), white, m_fontSmall, true);
+
+		//perso
+		float spriteW = 96.f, spriteH = 192.f;
+		float spriteCX = m_windowSize.x / 2.f;
+		float spriteCY = m_windowSize.y / 2.f;
+		SDL_FRect spriteDst = { spriteCX - spriteW / 2.f, spriteCY - spriteH / 2.f, spriteW, spriteH };
+		SDL_Texture* tileSet = m_assetsManager.getTexture("TileSet")->getTexture();
+		SDL_FPoint center = { 0.f, 0.f };
+		m_menuAnimator.draw(m_renderer, tileSet, spriteDst, 0.f, center, SDL_FLIP_NONE);
+
+
+		//stats
+		float statsX = m_windowSize.x * 2.f / 3.f + 30.f;
+		float statsY = m_windowSize.y * 0.30f;
+		float lineH  = m_windowSize.y * 0.07f;
+
+		char buf[64];
+		snprintf(buf, sizeof(buf), "HP    : %d", m_playerMaxHealth);
+		renderText(buf, (int)statsX, (int)(statsY),           white, m_fontSmall);
+		snprintf(buf, sizeof(buf), "Mana  : %d", m_playerMaxMana);
+		renderText(buf, (int)statsX, (int)(statsY + lineH),   white, m_fontSmall);
+		snprintf(buf, sizeof(buf), "Speed : %.0f", m_playerSpeed);
+		renderText(buf, (int)statsX, (int)(statsY + lineH*2), white, m_fontSmall);
+		snprintf(buf, sizeof(buf), "Coins : %d", m_playerCoins);
+		renderText(buf, (int)statsX, (int)(statsY + lineH*3), white, m_fontSmall);
+
+		SDL_RenderPresent(m_renderer);
+		return;
+	}
+
+	if (m_state == GameState::CHARACTER_SELECT) {
+		const int persoCount = 10;
+		PersoType cur  = (PersoType)(m_selectedPersoIndex);
+		PersoType prev = (PersoType)((m_selectedPersoIndex + persoCount - 1) % persoCount);
+		PersoType next = (PersoType)((m_selectedPersoIndex + 1) % persoCount);
+
+		SDL_Texture* tileSet = m_assetsManager.getTexture("TileSet")->getTexture();
+		SDL_FPoint noCenter  = { 0.f, 0.f };
+
+		// tbn choisir
+		float btnW = 240.f, btnH = 70.f;
+		SDL_FRect choisir = { m_windowSize.x / 2.f - btnW / 2.f, 30.f, btnW, btnH };
+		SDL_SetRenderDrawColor(m_renderer, 180, 140, 0, 255);
+		SDL_RenderFillRectF(m_renderer, &choisir);
+		renderText("Choisir", (int)(m_windowSize.x / 2.f), (int)(30.f + btnH / 2.f), white, m_fontSmall, true);
+
+		// perso actuel
+		float cx = m_windowSize.x / 2.f;
+		float cy = m_windowSize.y / 2.f - 20.f;
+		float cW = 96.f, cH = 192.f;
+		SDL_FRect centerDst = { cx - cW / 2.f, cy - cH / 2.f, cW, cH };
+		m_menuAnimator.draw(m_renderer, tileSet, centerDst, 0.f, noCenter, SDL_FLIP_NONE);
+
+		// nom+stats
+		PersoStats stats = getPersoStats(cur);
+		renderText(getPersoName(cur), (int)cx, (int)(cy + cH / 2.f + 15.f), white, m_fontSmall, true);
+		char buf[64];
+		snprintf(buf, sizeof(buf), "HP %d  MP %d  SPD %.0f", stats.health, stats.mana, stats.speed);
+		renderText(buf, (int)cx, (int)(cy + cH / 2.f + 55.f), white, m_fontSmall, true);
+
+		// autre 
+		float sW = 64.f, sH = 128.f;
+		float leftCX  = cx - 180.f;
+		float rightCX = cx + 180.f;
+		SDL_FRect leftDst  = { leftCX  - sW / 2.f, cy - sH / 2.f, sW, sH };
+		SDL_FRect rightDst = { rightCX - sW / 2.f, cy - sH / 2.f, sW, sH };
+
+		SDL_Rect srcPrev = getRectFromType(prev);
+		SDL_Rect srcNext = getRectFromType(next);
+
+		SDL_SetTextureAlphaMod(tileSet, 110);
+		SDL_RenderCopyF(m_renderer, tileSet, &srcPrev, &leftDst);
+		SDL_RenderCopyF(m_renderer, tileSet, &srcNext, &rightDst);
+		SDL_SetTextureAlphaMod(tileSet, 255);
+
+		SDL_RenderPresent(m_renderer);
+		return;
+	}
+
+
+
+
 	m_mapRenderer.drawFloor(m_mapDown, m_cam, m_renderer);
-
-
-
-
 
 	for (Entity* e : m_entities)
 		e->render(m_renderer, m_cam);
@@ -268,6 +393,33 @@ void GameManager::render()
 
 	DrawUi();
 
+
+
+	if (m_state == GameState::PAUSE) {
+
+		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+		SDL_Rect screenRect = { 0, 0, m_windowSize.x, m_windowSize.y };
+		SDL_SetRenderDrawColor(m_renderer, 40, 30, 30, 128);
+		SDL_RenderFillRect(m_renderer, &screenRect);
+
+
+		renderText("Game Pause", (int)(m_windowSize.x / 2.f), 80, white, m_font, true);
+
+		SDL_FRect resume = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
+		SDL_FRect leave = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
+
+		SDL_SetRenderDrawColor(m_renderer, 0, 255, 0, 180);
+		SDL_RenderFillRectF(m_renderer, &resume);
+		SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 180);
+		SDL_RenderFillRectF(m_renderer, &leave);
+
+		renderText("Resume", m_windowSize.x / 2, m_windowSize.y / 3 + 60, white, m_fontSmall, true);
+		renderText("Leave", m_windowSize.x / 2, m_windowSize.y / 3 * 2 + 60, white, m_fontSmall, true);
+
+		SDL_RenderPresent(m_renderer);
+	}
+
+
 	SDL_RenderPresent(m_renderer);
 }
 
@@ -279,6 +431,9 @@ void GameManager::handleInput()
 	}
 
 	if (m_state == GameState::PLAYING) {
+
+		if (m_inputManager.IsKeyDown(SDLK_ESCAPE)) m_state = GameState::PAUSE;
+
 		int velx = 0, vely = 0;
 		if (m_inputManager.IsKeyHeld(SDLK_q) || m_inputManager.IsKeyHeld(SDLK_LEFT))  velx -= 1;
 		if (m_inputManager.IsKeyHeld(SDLK_d) || m_inputManager.IsKeyHeld(SDLK_RIGHT)) velx += 1;
@@ -345,9 +500,73 @@ void GameManager::handleInput()
 	if (m_inputManager.IsMouseDown(1) && m_state == GameState::START) {
 		SDL_FRect play = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
 		SDL_FRect quit = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
-		if (mouseInRect(play)) launchGame();
+		if (mouseInRect(play)) {
+			m_selectedPersoIndex = (int)m_playerPerso;
+			m_state = GameState::CHARACTER_SELECT;
+		}
 		if (mouseInRect(quit)) m_running = false;
 	}
+
+	if (m_inputManager.IsMouseDown(1) && m_state == GameState::MENU) {
+		float btnW = 200.f, btnH = 70.f;
+		float btnX = m_windowSize.x / 6.f - btnW / 2.f;
+		SDL_FRect play = { btnX, m_windowSize.y * 0.35f, btnW, btnH };
+		SDL_FRect shop = { btnX, m_windowSize.y * 0.50f, btnW, btnH };
+		SDL_FRect quit = { btnX, m_windowSize.y * 0.65f, btnW, btnH };
+		if (mouseInRect(play)) launchGame();
+		if (mouseInRect(shop)) m_state = GameState::SHOP;
+		if (mouseInRect(quit)) m_running = false;
+	}
+
+	if (m_state == GameState::CHARACTER_SELECT) {
+		const int persoCount = 10;
+
+		// Molette = cycle
+		int delta = m_inputManager.getMouseDelta();
+		if (delta != 0) {
+			m_selectedPersoIndex = (m_selectedPersoIndex - delta + persoCount) % persoCount;
+			m_inputManager.setMouseDelta(0);
+			loadMenuAnimator((PersoType)m_selectedPersoIndex);
+		}
+
+		if (m_inputManager.IsMouseDown(1)) {
+			float cx = m_windowSize.x / 2.f;
+			float cy = m_windowSize.y / 2.f - 20.f;
+			float sW = 64.f, sH = 128.f;
+
+			SDL_FRect leftDst  = { cx - 180.f - sW / 2.f, cy - sH / 2.f, sW, sH };
+			SDL_FRect rightDst = { cx + 180.f - sW / 2.f, cy - sH / 2.f, sW, sH };
+			SDL_FRect choisir  = { m_windowSize.x / 2.f - 120.f, 30.f, 240.f, 70.f };
+
+			if (mouseInRect(leftDst)) {
+				m_selectedPersoIndex = (m_selectedPersoIndex + persoCount - 1) % persoCount;
+				loadMenuAnimator((PersoType)m_selectedPersoIndex);
+			}
+			if (mouseInRect(rightDst)) {
+				m_selectedPersoIndex = (m_selectedPersoIndex + 1) % persoCount;
+				loadMenuAnimator((PersoType)m_selectedPersoIndex);
+			}
+			if (mouseInRect(choisir)) {
+				m_playerPerso = (PersoType)m_selectedPersoIndex;
+				PersoStats s = getPersoStats(m_playerPerso);
+				m_playerMaxHealth = s.health;
+				m_playerMaxMana   = s.mana;
+				m_playerSpeed     = s.speed;
+				loadMenuAnimator(m_playerPerso);
+				launchGame();
+			}
+		}
+
+		if (m_inputManager.IsKeyDown(SDLK_ESCAPE)) m_state = GameState::MENU;
+	}
+
+	if (m_inputManager.IsMouseDown(1) && m_state == GameState::PAUSE) {
+		SDL_FRect resume = { m_windowSize.x / 2 - 150, m_windowSize.y / 3,     300, 120 };
+		SDL_FRect leave = { m_windowSize.x / 2 - 150, m_windowSize.y / 3 * 2, 300, 120 };
+		if (mouseInRect(resume)) m_state = GameState::PLAYING;
+		if (mouseInRect(leave)) m_state = GameState::MENU;
+	}
+
 }
 
 void GameManager::renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered)
@@ -389,10 +608,7 @@ void GameManager::launchGame()
 			m_pathGrid->blocked[y][x] = !isWalkable(m_mapDown[x][y].type);
 
 	SDL_FRect spawnRect = { spawnTile.x * 32, spawnTile.y * 32, 32, 56 };
-	if (m_player == nullptr)
-		m_player = createEntity<Player>(spawnRect, 300, 5);
-	else
-		m_player->setPosition({ spawnRect.x, spawnRect.y }, 0, 0);
+	m_player = createEntity<Player>(spawnRect, m_playerSpeed, m_playerMaxHealth, m_playerMaxMana, getPersoJsonPath(m_playerPerso));
 
 
 
@@ -410,7 +626,7 @@ void GameManager::launchGame()
 
 	for (const RoomInfo& room : rooms)
 	{
-		if (room.family < 0) continue; // salle de spawn : pas d'ennemis
+		if (room.family < 0) continue; // spawn, personne (normalement)
 
 		int rw = (int)room.rect.w - 2;
 		int rh = (int)room.rect.h - 2;
@@ -445,8 +661,47 @@ void GameManager::launchGame()
 
 
 	addItemToInventory(new LoveSword());
+	addItemToInventory(new RedStaff());
+	addItemToInventory(new Bow());
+
+	addItemToInventory(new SmallHealPotion());
+	addItemToInventory(new BigHealPotion());
+	addItemToInventory(new SmallManaPotion());
+	addItemToInventory(new BigManaPotion());
 
 
+}
+
+void GameManager::loadMenuAnimator(PersoType type)
+{
+	m_menuAnimator = Animator{};
+	m_menuAnimator.loadFromJson(getPersoJsonPath(type));
+	m_menuAnimator.play("Idle");
+}
+
+SDL_Rect GameManager::getRectFromType(PersoType type)
+{
+	SDL_Texture* tex = m_assetsManager.getTexture("TileSet")->getTexture();
+	int texW = 0;
+	SDL_QueryTexture(tex, nullptr, nullptr, &texW, nullptr);
+
+	const int frameW = 16, frameH = 32;
+	int cols = texW / frameW;
+
+	int frameId = 0;
+	switch (type) {
+		case PersoType::BLONDE_GIRL:   frameId = 8;   break;
+		case PersoType::BLONDE_GUY:    frameId = 40;  break;
+		case PersoType::BLUE_LIZARD:   frameId = 200; break;
+		case PersoType::GREEN_LIZARD:  frameId = 232; break;
+		case PersoType::ORANGE_GUY:    frameId = 296; break;
+		case PersoType::ORANGE_KNIGHT: frameId = 104; break;
+		case PersoType::PINK_KNIGHT:   frameId = 72;  break;
+		case PersoType::WIZARD_F:      frameId = 136; break;
+		case PersoType::WIZARD_M:      frameId = 168; break;
+		case PersoType::YELLOW_GUY:    frameId = 264; break;
+	}
+	return { (frameId % cols) * frameW, (frameId / cols) * frameH, frameW, frameH };
 }
 
 bool GameManager::mouseInRect(SDL_FRect rect)
@@ -480,7 +735,10 @@ void GameManager::CollisionLogic()
 			if (m_entities[i]->isProjectile() && m_entities[j]->isProjectile()) continue;
 
 
-
+			if (m_entities[i]->isAlive() && m_entities[j]->isAlive()) {
+				if (m_entities[i] == m_player) m_player->damage(1);
+				if (m_entities[j] == m_player) m_player->damage(1);
+			}
 			SDL_FRect eR = m_entities[i]->getRect();
 			SDL_FRect oR = m_entities[j]->getRect();
 
@@ -493,10 +751,24 @@ void GameManager::CollisionLogic()
 			if (overlapX < overlapY) {
 				float push = overlapX / 2.f;
 				if (eR.x < oR.x) {
+
+					m_entities[i]->setVelocityX(-1);
+					m_entities[j]->setVelocityX(1);
+					m_entities[i]->Stun(0.1);
+					m_entities[j]->Stun(0.1);
+
+
 					m_entities[i]->setPosition(Vector2D(eR.x - push * eMult, eR.y), 0, 0);
 					m_entities[j]->setPosition(Vector2D(oR.x + push * oMult, oR.y), 0, 0);
 				}
 				else {
+					m_entities[i]->setVelocityX(1);
+					m_entities[j]->setVelocityX(-1);
+					m_entities[i]->Stun(0.1);
+					m_entities[j]->Stun(0.1);
+
+
+
 					m_entities[i]->setPosition(Vector2D(eR.x + push * eMult, eR.y), 0, 0);
 					m_entities[j]->setPosition(Vector2D(oR.x - push * oMult, oR.y), 0, 0);
 				}
@@ -504,10 +776,20 @@ void GameManager::CollisionLogic()
 			else {
 				float push = overlapY / 2.f;
 				if (eR.y < oR.y) {
+					m_entities[i]->setVelocityY(-1);
+					m_entities[j]->setVelocityY(1);
+					m_entities[i]->Stun(0.1);
+					m_entities[j]->Stun(0.1);
+
 					m_entities[i]->setPosition(Vector2D(eR.x, eR.y - push * eMult), 0, 0);
 					m_entities[j]->setPosition(Vector2D(oR.x, oR.y + push * oMult), 0, 0);
 				}
 				else {
+					m_entities[i]->setVelocityY(1);
+					m_entities[j]->setVelocityY(-1);
+					m_entities[i]->Stun(0.1);
+					m_entities[j]->Stun(0.1);
+
 					m_entities[i]->setPosition(Vector2D(eR.x, eR.y + push * eMult), 0, 0);
 					m_entities[j]->setPosition(Vector2D(oR.x, oR.y - push * oMult), 0, 0);
 				}
@@ -518,6 +800,47 @@ void GameManager::CollisionLogic()
 
 void GameManager::DrawUi()
 {
+	//Health & mana
+	int mana = m_player->getMana(), maxMana = m_player->getMaxMana();
+	int hp = m_player->getHp(), maxHp = m_player->getMaxHp();
+	float manaMulti = (float) mana / maxMana;
+	float hpMulti = (float) hp /maxHp;
+
+
+	//on est pas des sagoin
+	int barWidth = 300;
+	int barHeight = 70;
+	int barInter = 40;
+	int startX = 40;
+	int startY = 40;
+
+
+
+	SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
+	SDL_Rect partialLifeRect = { startX, startY, barWidth * hpMulti, barHeight };
+	SDL_RenderFillRect(m_renderer, &partialLifeRect);
+
+
+	//bordure
+	SDL_Rect LifeRect = { startX, startY, barWidth, barHeight };
+	for (int t = 0; t < 3; t++) // y'en a trois pour qu'on vois bien sinon c'est tt petit
+	{
+		SDL_Rect border = { LifeRect.x - t, LifeRect.y - t, LifeRect.w + t * 2, LifeRect.h + t * 2 };
+		SDL_RenderDrawRect(m_renderer, &border);
+	}
+
+	SDL_SetRenderDrawColor(m_renderer, 0, 0, 255, 255);
+	SDL_Rect partialManaRect = { startX, startY + barHeight + barInter, barWidth * manaMulti, barHeight };
+	SDL_RenderFillRect(m_renderer, &partialManaRect);
+
+	SDL_Rect ManaRect = { startX , startY + barHeight + barInter, barWidth, barHeight };
+	for (int t = 0; t < 3; t++) // y'en a trois pour qu'on vois bien sinon c'est tt petit
+	{
+		SDL_Rect border = { ManaRect.x - t, ManaRect.y - t, ManaRect.w + t * 2, ManaRect.h + t * 2 };
+		SDL_RenderDrawRect(m_renderer, &border);
+	}
+
+
 	//inv
 	{
 		int slotSize = 64;
