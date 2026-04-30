@@ -35,7 +35,7 @@ bool GameManager::addItemToInventory(Item* item)
 int GameManager::getSlotAt(Vector2D mousePos)
 {
 	const int slotSize = 64, slotInter = 16, startY = 772, screenW = 880;
-	const int startX = (screenW - (m_inventorySize * slotSize + 8 * slotInter)) / 2;
+	const int startX = (screenW - (m_inventorySize * slotSize + (m_inventorySize - 1) * slotInter)) / 2;
 	for (int i = 0; i < m_inventorySize; i++) {
 		SDL_FRect slot = { (float)(startX + i * (slotSize + slotInter)), (float)startY, (float)slotSize, (float)slotSize };
 		if (mousePos.x >= slot.x && mousePos.x < slot.x + slot.w &&
@@ -640,6 +640,7 @@ void GameManager::handleInput()
 		else {
 			// drop au pied du player
 			Item* dropped = m_inventory[m_dragIndex];
+			dropped->setRotation(0);
 			dropped->isEquipped = false;
 			dropped->setPosition(m_player->getPosition());
 			m_entities.push_back(dropped);
@@ -868,17 +869,17 @@ void GameManager::launchGame(bool _addDefaultItems)
 {
 	m_state = GameState::PLAYING;
 
-	std::vector<RoomInfo> rooms;
-	Vector2D spawnTile = m_dungeonGenerator.generate(m_mapDown, m_mapUp, m_mt, rooms);
 
 
 	for (Entity* e : m_entities) delete e;
 	m_entities.clear();
 	m_player = nullptr;
 
-	for (Item* item : m_inventory) delete item;
-	m_inventory = {};
+
 	m_inventoryIndex = 0;
+	std::vector<RoomInfo> rooms;
+	Vector2D spawnTile = m_dungeonGenerator.generate(m_mapDown, m_mapUp, m_mt, rooms);
+
 
 	delete m_pathGrid;
 	int mapW = (int)m_mapDown.size();
@@ -941,17 +942,6 @@ void GameManager::launchGame(bool _addDefaultItems)
 		}
 	}
 
-	if (_addDefaultItems) {
-		addItemToInventory(new LoveSword());
-
-		addItemToInventory(new RedStaff());
-		addItemToInventory(new Bow());
-
-		addItemToInventory(new SmallHealPotion());
-		addItemToInventory(new BigHealPotion());
-		addItemToInventory(new SmallManaPotion());
-		addItemToInventory(new BigManaPotion());
-	}
 }
 
 void GameManager::loadMenuAnimator(PersoType type)

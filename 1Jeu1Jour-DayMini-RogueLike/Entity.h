@@ -51,6 +51,8 @@ public:
 
 
 	void Stun(float _time) { m_stunTimer = _time; }
+	void setRotation(int _rot) { m_rotation = _rot; }
+
 
 	//GET
 	SDL_FRect getRect() const { return m_rect; }

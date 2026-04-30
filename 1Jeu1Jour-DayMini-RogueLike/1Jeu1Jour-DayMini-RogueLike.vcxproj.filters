@@ -224,16 +224,7 @@
     <ClInclude Include="AliveEntity.h">
       <Filter>Headers\Entity</Filter>
     </ClInclude>
-    <ClInclude Include="Edible.h">
-      <Filter>Headers\Entity</Filter>
-    </ClInclude>
     <ClInclude Include="Enemies.h">
-      <Filter>Headers\Entity</Filter>
-    </ClInclude>
-    <ClInclude Include="Weapon.h">
-      <Filter>Headers\Entity</Filter>
-    </ClInclude>
-    <ClInclude Include="Projectile.h">
       <Filter>Headers\Entity</Filter>
     </ClInclude>
     <ClInclude Include="Grid.h">
@@ -262,6 +253,15 @@
     </ClInclude>
     <ClInclude Include="Tree.h">
       <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Projectile.h">
+      <Filter>Headers\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Weapon.h">
+      <Filter>Headers\Items</Filter>
+    </ClInclude>
+    <ClInclude Include="Edible.h">
+      <Filter>Headers\Items</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

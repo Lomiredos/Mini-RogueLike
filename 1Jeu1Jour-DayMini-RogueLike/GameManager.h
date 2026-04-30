@@ -159,7 +159,7 @@ public:
 
 	void upgradeInventory() { m_inventorySize++; }
 	void upgradeMana() { m_playerMaxMana++; }
-	void upgradeHeal() { m_playerMaxHealth++; }
+	void upgradeHeal(int _max) { m_playerMaxHealth = _max; }
 
 private:
 

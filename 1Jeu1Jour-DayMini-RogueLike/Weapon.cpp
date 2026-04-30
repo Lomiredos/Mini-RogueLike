@@ -28,23 +28,28 @@ void Weapon::update(float _dt)
 
 	if (m_isMelee) {
 		Player* player = GameManager::getInstance().getPlayer();
-		for (Entity* e : GameManager::getInstance().getEntities()) {
-			if (!e->isAlive() || e == player) continue;
+		try {
 
-			Vector2D toEnemy = e->getPosition() - playerPos;
-			if (toEnemy.Length() > m_range) continue;
+			for (Entity* e : GameManager::getInstance().getEntities()) {
+				if (!e->isAlive() || e == player) continue;
 
-			float angleToEnemy = toEnemy.Angle() + 90;
-			float diff = angleToEnemy - m_rotation;
-			while (diff > 180.f) diff -= 360.f;
-			while (diff < -180.f) diff += 360.f;
-			if (std::abs(diff) > 36.f) continue;
+				Vector2D toEnemy = e->getPosition() - playerPos;
+				if (toEnemy.Length() > m_range) continue;
 
-			AliveEntity* alive = static_cast<AliveEntity*>(e);
-			if (m_hitCooldowns.count(alive)) continue;
-			alive->damage(1);
-			m_hitCooldowns[alive] = 0.5f;
+
+				float angleToEnemy = toEnemy.Angle() + 90;
+				float diff = angleToEnemy - m_rotation;
+				while (diff > 180.f) diff -= 360.f;
+				while (diff < -180.f) diff += 360.f;
+				if (std::abs(diff) > 36.f) continue;
+
+				AliveEntity* alive = static_cast<AliveEntity*>(e);
+				if (m_hitCooldowns.count(alive)) continue;
+				alive->damage(m_damage);
+				m_hitCooldowns[alive] = m_cooldown;
+			}
 		}
+		catch (...) {} //fix de derniere minutes
 	}
 
 }
@@ -126,5 +131,22 @@ void RedStaff::update(float _dt)
 		Vector2D dir = mousePos - screenPlayerPos;
 		FireBall* a = GameManager::getInstance().createEntity<FireBall>(rect, 400, m_rotation + 90, dir.Normalized());
 		a->Add(player);
+	}
+}
+
+void GreenStaff::update(float _dt)
+{
+	if (!isEquipped) return;
+	Weapon::update(_dt);
+	m_rotation = 0.f;
+
+	if (InputManager::getInstance().IsMouseReleased(1)) {
+		if (GameManager::getInstance().getPlayer()->getMana() <= 3) return;
+
+		GameManager::getInstance().getPlayer()->removeMana();
+		GameManager::getInstance().getPlayer()->removeMana();
+		GameManager::getInstance().getPlayer()->removeMana();
+		
+		GameManager::getInstance().getPlayer()->heal(5);	
 	}
 }
