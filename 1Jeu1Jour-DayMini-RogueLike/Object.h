@@ -4,8 +4,7 @@
 class Object : public Entity
 {
 public:
-	Object(SDL_FRect _rect) : Entity(_rect, 10) {}
-
+	Object(SDL_FRect _rect) : Entity(_rect, 00) {}
 
 };
 

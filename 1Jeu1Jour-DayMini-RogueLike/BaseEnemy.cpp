@@ -107,7 +107,7 @@ void BaseEnemy::die()
 	SDL_FRect spawnRect = { pos.x, pos.y, 32, 32 };
 
 	Coin* c  = GameManager::getInstance().createEntity<Coin>(spawnRect);
-	c->setPosition(pos);
+	//c->setPosition(pos);
 
 	//##TODO :
 	//pop piece: later

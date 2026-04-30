@@ -143,9 +143,9 @@ void GameManager::update(float dt)
 		// Résolution d'overlap : pousse l'entité hors des tiles non-walkables
 		{
 			SDL_FRect r = e->getRect();
-			int ox0 = std::max(0,        (int)(r.x / 32));
+			int ox0 = std::max(0, (int)(r.x / 32));
 			int ox1 = std::min(mapW - 1, (int)((r.x + r.w) / 32));
-			int oy0 = std::max(0,        (int)(r.y / 32));
+			int oy0 = std::max(0, (int)(r.y / 32));
 			int oy1 = std::min(mapH - 1, (int)((r.y + r.h) / 32));
 
 			for (int tx = ox0; tx <= ox1; tx++) {
@@ -160,7 +160,8 @@ void GameManager::update(float dt)
 					if (overlapX < overlapY) {
 						float push = (r.x < tileX) ? -overlapX : overlapX;
 						e->setPosition({ r.x + push, r.y }, 0, 0);
-					} else {
+					}
+					else {
 						float push = (r.y < tileY) ? -overlapY : overlapY;
 						e->setPosition({ r.x, r.y + push }, 0, 0);
 					}
@@ -483,6 +484,8 @@ void GameManager::CollisionLogic()
 				m_playerCoins++; m_entities[j]->marqForDelete = true;
 				continue;
 			}
+
+			if (m_entities[i]->isCoin() && m_entities[j]->isCoin()) continue;
 
 			if (m_entities[i]->isProjectile() && m_entities[j]->isProjectile()) continue;
 
