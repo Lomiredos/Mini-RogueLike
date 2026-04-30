@@ -24,6 +24,7 @@ public:
 
 	int getMana() const { return m_mana; }
 	int getMaxMana() const { return (int)m_maxMana; }
+	bool isPlayer() const override{ return true; }
 
 	void removeMana() { m_mana--; }
 	void addMana(int _amout) { m_mana = std::min(m_mana + _amout, (float)m_maxMana); }

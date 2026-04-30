@@ -17,6 +17,7 @@ public:
 		m_whiteTimer    = m_whiteDuration;
 		if (m_hp <= 0) {
 			marqForDelete = true;
+			die();
 		}
 	}
 
@@ -27,5 +28,7 @@ public:
 	int getHp()const { return m_hp; }
 	int getMaxHp()const { return m_maxHp; }
 
+
+	virtual void die() = 0;
 };
 

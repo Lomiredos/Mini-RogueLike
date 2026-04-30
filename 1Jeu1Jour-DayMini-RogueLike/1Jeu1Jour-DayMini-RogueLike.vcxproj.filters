@@ -143,6 +143,11 @@
     </ClCompile>
     <ClCompile Include="Grid.cpp">
       <Filter>Sources\PathFinding</Filter>
+    <ClCompile Include="Object.cpp">
+      <Filter>Sources</Filter>
+    </ClCompile>
+    <ClCompile Include="Coin.cpp">
+      <Filter>Sources</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -232,6 +237,24 @@
     </ClInclude>
     <ClInclude Include="PathFinder.h">
       <Filter>Headers\PathFinding</Filter>
+    </ClInclude>
+    <ClInclude Include="Edible.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Enemies.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Grid.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="PathFinder.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Object.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="Coin.h">
+      <Filter>Headers</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

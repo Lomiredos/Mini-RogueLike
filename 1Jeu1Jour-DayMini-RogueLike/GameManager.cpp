@@ -76,6 +76,7 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	m_soundManager.init();
 	m_soundManager.loadMusic("music", "assets/sounds/music.mp3");
 	m_soundManager.playMusic("music");
+	m_soundManager.setMusicVolume(1);
 
 	//load fu tileSet
 	m_assetsManager.getTexture(m_renderer, "TileSet", "assets/TileSet.png");
@@ -731,6 +732,12 @@ void GameManager::CollisionLogic()
 				if (!m_entities[j]->isPerforant() && m_entities[i] != m_player) m_entities[j]->marqForDelete = true;
 				continue;
 			}
+			if (m_entities[i]->isPlayer() && m_entities[j]->isCoin()) {
+				m_playerCoins++; m_entities[j]->marqForDelete = true;
+				continue;
+			}
+
+			if (m_entities[i]->isCoin() && m_entities[j]->isCoin()) continue;
 
 			if (m_entities[i]->isProjectile() && m_entities[j]->isProjectile()) continue;
 

@@ -98,6 +98,7 @@ void Animator::draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _d
 		_destination = { cx - m_drawSize.x / 2.f, cy - m_drawSize.y / 2.f, m_drawSize.x, m_drawSize.y };
 	}
 	SDL_RenderCopyExF(_renderer, _texture, &m_srcRect, &_destination, _rotation, &_center, _flip);
+
 }
 
 bool Animator::isFinished() const

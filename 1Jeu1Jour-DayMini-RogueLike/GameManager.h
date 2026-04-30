@@ -70,6 +70,7 @@ class GameManager
 	int       m_selectedPersoIndex = 8; // le sorcier par ce que il est styler
 
 	int m_inventoryIndex = 0;
+	int m_playerCoins = 0;
 
 	Vector2D m_windowSize;
 	Camera   m_cam;

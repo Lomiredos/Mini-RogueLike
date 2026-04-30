@@ -98,10 +98,18 @@ void BaseEnemy::update(float _dt)
 	m_rect.y += m_velocity.y * _dt * m_speed;
 
 	m_animator.update(_dt, m_texture->getTexture());
+
+	
 }
 
 void BaseEnemy::die()
 {
+	Vector2D pos = getPosition();
+	SDL_FRect spawnRect = { pos.x, pos.y, 32, 32 };
+
+	Coin* c  = GameManager::getInstance().createEntity<Coin>(spawnRect);
+	//c->setPosition(pos);
+
 	//##TODO :
 	//pop piece: later
 	//bruit de mort: SoundManager::getInstance().playSound("dead");

@@ -60,6 +60,8 @@ public:
 	virtual bool isPerforant() const { return false; }
 	virtual bool isAlive() const { return false; }
 	virtual bool isWeapon() const { return false; }
+	virtual bool isCoin() const { return false; }
+	virtual bool isPlayer() const { return false;  }
 
 	//GENERAL
 	void correctPos(Vector2D _bounds);
