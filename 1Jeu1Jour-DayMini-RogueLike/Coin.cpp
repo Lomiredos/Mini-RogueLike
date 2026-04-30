@@ -1,6 +1,7 @@
 #include "Coin.h"
 #include "AssetsManager.h"
 #include "GameManager.h"
+#include "SoundManager.h"
 
 Coin::Coin() : Object({0, 0, 16, 16})
 {
@@ -31,5 +32,6 @@ void Coin::render(SDL_Renderer* _renderer, Camera _cam)
 void Coin::OnPickup()
 {
 	GameManager::getInstance().addCoin(1);
+	SoundManager::getInstance().playSound("PlayerTakeCoin");
 	marqForDelete = true;
 }

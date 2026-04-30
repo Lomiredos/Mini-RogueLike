@@ -22,6 +22,9 @@ public:
 	void die();
 	bool isDead() const { return m_isDead; }
 
+	void damage(int _amout) override;
+
+
 	int getMana() const { return m_mana; }
 	int getMaxMana() const { return (int)m_maxMana; }
 	bool isPlayer() const override{ return true; }
