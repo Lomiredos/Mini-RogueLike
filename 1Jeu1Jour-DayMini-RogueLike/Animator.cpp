@@ -97,6 +97,8 @@ void Animator::draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _d
 		float cy = _destination.y + _destination.h / 2.f;
 		_destination = { cx - m_drawSize.x / 2.f, cy - m_drawSize.y / 2.f, m_drawSize.x, m_drawSize.y };
 	}
+	_destination.x += m_offset.x;
+	_destination.y += m_offset.y;
 	SDL_RenderCopyExF(_renderer, _texture, &m_srcRect, &_destination, _rotation, &_center, _flip);
 
 }

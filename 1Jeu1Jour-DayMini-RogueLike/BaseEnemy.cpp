@@ -41,7 +41,7 @@ void BaseEnemy::calculatePath(Vector2D goalWorld)
 	m_path.clear();
 	m_pathIndex = 0;
 	MapCell start = grid->WorldToCell(getPosition());
-	MapCell goal  = grid->WorldToCell(goalWorld);
+	MapCell goal = grid->WorldToCell(goalWorld);
 	m_path = PathFinder::getInstance()->FindPath(*grid, start, goal);
 }
 
@@ -50,7 +50,7 @@ bool BaseEnemy::followPath()
 	const Grid* grid = GameManager::getInstance().getPathGrid();
 	if (!grid || m_path.empty()) return true;
 
-	Vector2D position  = getPosition();
+	Vector2D position = getPosition();
 	Vector2D targetPos = grid->CellToWorld(m_path[m_pathIndex]);
 	setVelocity((targetPos - position).Normalized());
 
@@ -61,7 +61,7 @@ bool BaseEnemy::followPath()
 		{
 			m_path.clear();
 			m_pathIndex = 0;
-			return true; 
+			return true;
 		}
 	}
 	return false;
@@ -99,16 +99,21 @@ void BaseEnemy::update(float _dt)
 
 	m_animator.update(_dt, m_texture->getTexture());
 
-	
+
 }
 
 void BaseEnemy::die()
 {
-	Vector2D pos = getPosition();
-	SDL_FRect spawnRect = { pos.x, pos.y, 32, 32 };
 
-	Coin* c  = GameManager::getInstance().createEntity<Coin>(spawnRect);
-	//c->setPosition(pos);
+
+	int nb_piece = GameManager::getInstance().getRandomNumber(2, 6);
+
+
+	for (int i = 0; i < nb_piece; i++) {
+		Vector2D offSet = { GameManager::getInstance().getRandomNumber(-20.f, 20.f), GameManager::getInstance().getRandomNumber(-20.f, 20.f) };
+		Coin* c = GameManager::getInstance().createEntity<Coin>();
+		c->setPosition(getPosition() + offSet);
+	}
 
 	//##TODO :
 	//pop piece: later

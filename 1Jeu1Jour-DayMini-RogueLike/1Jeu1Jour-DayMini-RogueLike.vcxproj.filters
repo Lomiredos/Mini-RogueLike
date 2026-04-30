@@ -143,6 +143,7 @@
     </ClCompile>
     <ClCompile Include="Grid.cpp">
       <Filter>Sources\PathFinding</Filter>
+    </ClCompile>
     <ClCompile Include="Object.cpp">
       <Filter>Sources</Filter>
     </ClCompile>

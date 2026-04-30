@@ -13,6 +13,7 @@
 #include "Item.h"
 #include "Edible.h"
 #include "Projectile.h"
+#include "Object.h"
 
 std::mt19937 GameManager::m_mt;
 
@@ -608,8 +609,9 @@ void GameManager::launchGame()
 		for (int y = 0; y < mapH; y++)
 			m_pathGrid->blocked[y][x] = !isWalkable(m_mapDown[x][y].type);
 
-	SDL_FRect spawnRect = { spawnTile.x * 32, spawnTile.y * 32, 32, 56 };
+	SDL_FRect spawnRect = { spawnTile.x * 32, spawnTile.y * 32, 16, 28 };
 	m_player = createEntity<Player>(spawnRect, m_playerSpeed, m_playerMaxHealth, m_playerMaxMana, getPersoJsonPath(m_playerPerso));
+	m_player->GetAnimator().setOffset({ -5, -10 });
 
 
 
@@ -732,12 +734,14 @@ void GameManager::CollisionLogic()
 				if (!m_entities[j]->isPerforant() && m_entities[i] != m_player) m_entities[j]->marqForDelete = true;
 				continue;
 			}
-			if (m_entities[i]->isPlayer() && m_entities[j]->isCoin()) {
-				m_playerCoins++; m_entities[j]->marqForDelete = true;
-				continue;
+			if (m_entities[i]->isPlayer() && m_entities[j]->isObject()) {
+				static_cast<Object*>(m_entities[j])->OnPickup();
+			}
+			if (m_entities[i]->isObject() && m_entities[j]->isPlayer()) {
+				static_cast<Object*>(m_entities[i])->OnPickup();
 			}
 
-			if (m_entities[i]->isCoin() && m_entities[j]->isCoin()) continue;
+			if (m_entities[i]->isObject() || m_entities[j]->isObject()) continue;
 
 			if (m_entities[i]->isProjectile() && m_entities[j]->isProjectile()) continue;
 

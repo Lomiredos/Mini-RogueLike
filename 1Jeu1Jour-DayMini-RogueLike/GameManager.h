@@ -114,6 +114,7 @@ public:
 	const Grid* getPathGrid() const { return m_pathGrid; }
 	const std::vector<Entity*>& getEntities() const { return m_entities; }
 
+	void addCoin(int _amout) { m_playerCoins += _amout; }
 	
 	int getRandomNumber(int _min, int _max) {
 		std::uniform_int_distribution<int> dist(_min, _max);

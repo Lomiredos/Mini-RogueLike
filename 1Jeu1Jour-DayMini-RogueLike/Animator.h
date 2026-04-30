@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_map>
 #include <SDL.h>
+#include "Vector2D.h"
 
 
 struct AnimationClip {
@@ -37,6 +38,7 @@ private:
 
 	bool      m_hasDrawSize = false;
 	SDL_FPoint m_drawSize   = {};
+	Vector2D  m_offset      = {};
 
 public:
 
@@ -48,7 +50,8 @@ public:
 	void draw(SDL_Renderer* _renderer, SDL_Texture* _texture, SDL_FRect _destination, float _rotation, SDL_FPoint _center, SDL_RendererFlip _flip);
 
 	void ApplyScale(SDL_FPoint _size) { m_drawSize = _size; m_hasDrawSize = true; }
-	void ResetScale()                 { m_hasDrawSize = false; }
+	void ResetScale() { m_hasDrawSize = false; }
+	void setOffset(const Vector2D& _offset) { m_offset = _offset; }
 
 	const AnimationClip& getCurrentClip() const;
 };

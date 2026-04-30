@@ -18,8 +18,8 @@ enum class Tile {
     FLOOR_5, FLOOR_6, FLOOR_7, FLOOR_8,
 
     //Deco
-    REDFLAG = 11, BLUEFLAG = 12,
-    GREENFLAG = 13, YELLOWFLAG = 14,
+    REDFLAG = -42, BLUEFLAG = -43,
+    GREENFLAG = -44, YELLOWFLAG = -45,
 
 
     //sols avec des crane
