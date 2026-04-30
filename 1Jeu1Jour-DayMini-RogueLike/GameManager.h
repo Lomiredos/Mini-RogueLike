@@ -147,6 +147,8 @@ private:
 	void render();
 	void handleInput();
 
+	void LoadPlayerSound();
+
 	void renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered = false);
 	void launchGame(bool _addDefaultItems = true);
 	bool mouseInRect(SDL_FRect rect);

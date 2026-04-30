@@ -82,8 +82,9 @@ int GameManager::init(const char* title, int width, int height, Uint32 flags)
 	m_soundManager.loadMusic("music", "assets/sounds/music.mp3");
 	m_soundManager.playMusic("music");
 	m_soundManager.setMusicVolume(1);
+	LoadPlayerSound();
 
-	//load fu tileSet
+	//load du tileSet
 	m_assetsManager.getTexture(m_renderer, "TileSet", "assets/TileSet.png");
 
 	//animateur du menu
@@ -689,6 +690,20 @@ void GameManager::handleInput()
 		}
 		if (mouseInRect(quit)) m_running = false;
 	}
+}
+
+void GameManager::LoadPlayerSound()
+{
+	m_soundManager.loadSound("PlayerDeath", "assets\sounds\PlayerSound");
+	m_soundManager.loadSound("PlayerFinishDungeon", "assets\sounds\PlayerFinishDungeon");
+	m_soundManager.loadSound("PlayerFireBall", "assets\sounds\PlayerFireBall");
+	m_soundManager.loadSound("PlayerPurchaseSkill", "assets\sounds\PlayerPurchaseSkill");
+	m_soundManager.loadSound("PlayerSwordStrik", "assets\sounds\PlayerSwordStrik");
+	m_soundManager.loadSound("PlayerTakeCoin", "assets\sounds\PlayerTakeCoin");
+	m_soundManager.loadSound("PLayerHit", "assets\sounds\PLayerHit");
+	m_soundManager.loadSound("PlayerUnterDungeon", "assets\sounds\PlayerUnterDungeon");
+	m_soundManager.loadSound("PlayerWalk", "assets\sounds\PlayerWalk");
+
 }
 
 void GameManager::renderText(const char* text, int x, int y, SDL_Color color, TTF_Font* font, bool centered)

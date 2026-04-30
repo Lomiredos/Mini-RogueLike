@@ -1,0 +1,18 @@
+{
+  "coins": 27,
+  "inventory": [
+    "LoveSword",
+    "RedStaff",
+    "Bow",
+    "SmallHealPotion",
+    "BigHealPotion",
+    "SmallManaPotion",
+    "BigManaPotion",
+    null,
+    null
+  ],
+  "maxHp": 3,
+  "maxMana": 14,
+  "persoIndex": 7,
+  "speed": 260.0
+}

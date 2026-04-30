@@ -37,13 +37,23 @@ Player::Player(SDL_FRect _rect, float _speed, int _hp, int _mana, const char* _j
 	}
 }
 
-
-
 void Player::die()
 {
 	m_isDead = true;
 	m_velocity = { 0, 0 };
-	SoundManager::getInstance().playSound("dead");
+	SoundManager::getInstance().playSound("PlayerDeath");
+}
+
+void Player::damage(int _amout)
+{
+	SoundManager::getInstance().playSound("PLayerHit");
+	m_hp -= _amout;
+	m_whiteDuration = 0.3f;
+	m_whiteTimer = m_whiteDuration;
+	if (m_hp <= 0) {
+		marqForDelete = true;
+		die();
+	}
 }
 
 void Player::reset(SDL_FRect _rect)
@@ -65,6 +75,8 @@ void Player::update(float _dt)
 
 	m_rect.x += translation.x * _dt * m_speed;
 	m_rect.y += translation.y * _dt * m_speed;
+
+	SoundManager::getInstance().playSound("PlayerWalk", 1);
 
 	m_animator.update(_dt, m_texture->getTexture());
 	m_stateMachine.Update(_dt);

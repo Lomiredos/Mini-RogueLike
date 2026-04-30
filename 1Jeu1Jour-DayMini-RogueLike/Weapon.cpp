@@ -43,6 +43,7 @@ void Weapon::update(float _dt)
 			AliveEntity* alive = static_cast<AliveEntity*>(e);
 			if (m_hitCooldowns.count(alive)) continue;
 			alive->damage(1);
+			SoundManager::getInstance().playSound("PlayerSwordStrik");
 			m_hitCooldowns[alive] = 0.5f;
 		}
 	}
@@ -99,6 +100,7 @@ void Bow::update(float _dt)
 		Arrow* a = GameManager::getInstance().createEntity<Arrow>(rect, std::min(4000, int(m_count) * 500), m_rotation + 90, dir.Normalized());
 		a->Add(player);
 		m_count = 0.f;
+		//SoundManager::getInstance().playSound("")
 	}
 
 }
@@ -126,5 +128,6 @@ void RedStaff::update(float _dt)
 		Vector2D dir = mousePos - screenPlayerPos;
 		FireBall* a = GameManager::getInstance().createEntity<FireBall>(rect, 400, m_rotation + 90, dir.Normalized());
 		a->Add(player);
+		SoundManager::getInstance().playSound("PlayerFireBall");
 	}
 }
